@@ -1,0 +1,519 @@
+Launching lib/main.dart on sdk gphone64 arm64 in debug mode...
+Running Gradle task 'assembleDebug'...                             13.1s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...           3.3s
+W/FlutterWebRTCPlugin( 6648): audioFocusChangeListener [Speakerphone(name=Speakerphone)] Speakerphone(name=Speakerphone)
+Syncing files to device sdk gphone64 arm64...                      164ms
+
+Flutter run key commands.
+r Hot reload. 🔥🔥🔥
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on sdk gphone64 arm64 is available at: http://127.0.0.1:55479/3Llvs_SYJRk=/
+The Flutter DevTools debugger and profiler on sdk gphone64 arm64 is available at: http://127.0.0.1:9100?uri=http://127.0.0.1:55479/3Llvs_SYJRk=/
+I/flutter ( 6648): AAAAAaction===has
+I/flutter ( 6648): AAAAAaction==has
+I/flutter ( 6648): AAAAAaction===has
+I/flutter ( 6648): AAAAAaction==has
+I/WebViewFactory( 6648): Loading com.google.android.webview version 143.0.7499.115 (code 749911533)
+V/ResourcesManager( 6648): The following library key has been added: ResourcesKey{ mHash=9f7ba00e mResDir=null mSplitDirs=[] mOverlayDirs=[/product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk,/data/resource-cache/com.android.systemui-neutral-7W8Q.frro,/data/resource-cache/com.android.systemui-accent-TnIh.frro,/data/resource-cache/com.android.systemui-dynamic-DsRq.frro] mLibDirs=[/data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/base.apk,/data/app/~~qpzotvurXTTN4VHEndFZ6g==/com.google.android.trichromelibrary_749911533--VDpf-oVYoDxEf4kWsZIcw==/base.apk,/system_ext/framework/androidx.window.extensions.jar] mDisplayId=0 mOverrideConfig=v35 mCompatInfo={420dpi always-compat} mLoaders=[]}
+W/ziparchive( 6648): Unable to open '/data/app/~~qpzotvurXTTN4VHEndFZ6g==/com.google.android.trichromelibrary_749911533--VDpf-oVYoDxEf4kWsZIcw==/base.dm': No such file or directory
+W/ziparchive( 6648): Unable to open '/data/app/~~qpzotvurXTTN4VHEndFZ6g==/com.google.android.trichromelibrary_749911533--VDpf-oVYoDxEf4kWsZIcw==/base.dm': No such file or directory
+W/idgenew_example( 6648): Entry not found
+D/nativeloader( 6648): Configuring clns-8 for other apk /data/app/~~qpzotvurXTTN4VHEndFZ6g==/com.google.android.trichromelibrary_749911533--VDpf-oVYoDxEf4kWsZIcw==/base.apk. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/lib/arm64:/data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/base.apk!/lib/arm64-v8a:/data/app/~~qpzotvurXTTN4VHEndFZ6g==/com.google.android.trichromelibrary_749911533--VDpf-oVYoDxEf4kWsZIcw==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+D/ApplicationLoaders( 6648): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+W/idgenew_example( 6648): Loading /data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/oat/arm64/base.odex non-executable as it requires an image which we failed to load
+D/nativeloader( 6648): Configuring clns-9 for other apk /data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/lib/arm64:/data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/base.apk!/lib/arm64-v8a:/data/app/~~qpzotvurXTTN4VHEndFZ6g==/com.google.android.trichromelibrary_749911533--VDpf-oVYoDxEf4kWsZIcw==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand
+I/flutter ( 6648): AppBridge.js loaded from assets.
+I/cr_WVCFactoryProvider( 6648): version=143.0.7499.115 (749911533) minSdkVersion=29 multiprocess=true packageId=2 splits=<none>
+D/nativeloader( 6648): Load /data/app/~~qpzotvurXTTN4VHEndFZ6g==/com.google.android.trichromelibrary_749911533--VDpf-oVYoDxEf4kWsZIcw==/base.apk!/lib/arm64-v8a/libmonochrome_64.so using ns clns-9 from class loader (caller=/data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/base.apk): ok
+D/nativeloader( 6648): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/base.apk): ok
+E/chromium( 6648): [1226/031456.495236:ERROR:android_webview/browser/variations/variations_seed_loader.cc:39] Seed missing signature.
+I/chromium( 6648): [INFO:android_webview/browser/variations/variations_seed_loader.cc:67] Failed to open file for reading.: No such file or directory (2)
+I/cr_LibraryLoader( 6648): Successfully loaded native library
+I/cr_CachingUmaRecorder( 6648): Flushed 20 samples from 20 histograms, 0 samples were dropped.
+I/cr_CombinedPProvider( 6648): #registerProvider() provider:WV.jk@457f5b7 isPolicyCacheEnabled:false policyProvidersSize:0
+I/cr_PolicyProvider( 6648): #setManagerAndSource() 0
+I/cr_DisplayManager( 6648): Is Display Topology available: false
+I/cr_CombinedPProvider( 6648): #linkNativeInternal() 1
+I/cr_AppResProvider( 6648): #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+I/cr_PolicyProvider( 6648): #notifySettingsAvailable() 0
+I/cr_CombinedPProvider( 6648): #onSettingsAvailable() 0
+I/cr_CombinedPProvider( 6648): #flushPolicies()
+W/chromium( 6648): [WARNING:android_webview/browser/network_service/net_helpers.cc:143] HTTP Cache size is: 20971520
+I/CameraManagerGlobal( 6648): Connecting to camera service
+W/cr_media( 6648): BLUETOOTH_CONNECT permission is missing.
+W/cr_media( 6648): getBluetoothAdapter() requires BLUETOOTH permission
+W/cr_media( 6648): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+E/platform( 6648): Failed to open rendernode: No such file or directory
+I/PlatformViewsController( 6648): Hosting view in view hierarchy for platform view: 0
+I/PlatformViewsController( 6648): PlatformView is using SurfaceProducer backend
+D/vulkan  ( 6648): searching for layers in '/data/app/~~5w6fwuulepdaT0LRjDm5Ow==/com.example.appbridgenew_example-XsGEBeb4ZpW2ayWHqP5xGg==/lib/arm64'
+D/vulkan  ( 6648): searching for layers in '/data/app/~~5w6fwuulepdaT0LRjDm5Ow==/com.example.appbridgenew_example-XsGEBeb4ZpW2ayWHqP5xGg==/base.apk!/lib/arm64-v8a'
+D/EGL_emulation( 6648): app_time_stats: avg=317.71ms min=10.54ms max=905.85ms count=4
+D/vulkan  ( 6648): added global layer 'VK_LAYER_KHRONOS_validation' from library '/data/app/~~5w6fwuulepdaT0LRjDm5Ow==/com.example.appbridgenew_example-XsGEBeb4ZpW2ayWHqP5xGg==/base.apk!/lib/arm64-v8a/libVkLayer_khronos_validation.so'
+I/flutter ( 6648): WebView is loading (progress : 10%)
+D/CompatChangeReporter( 6648): Compat change id reported: 236825255; UID 10228; state: ENABLED
+I/flutter ( 6648): WebView is loading (progress : 70%)
+I/flutter ( 6648): WebView is loading (progress : 70%)
+I/flutter ( 6648): WebView is loading (progress : 70%)
+I/flutter ( 6648): WebView is loading (progress : 80%)
+I/flutter ( 6648): WebView is loading (progress : 100%)
+I/flutter ( 6648): WebView is loading (progress : 100%)
+I/flutter ( 6648): Page finished loading: about:blank
+I/chromium( 6648): [INFO:CONSOLE:235] "AppBridge fully injected!", source:  (235)
+I/chromium( 6648): [INFO:CONSOLE:669] "initSDK: Function started.", source: about:blank (669)
+I/chromium( 6648): [INFO:CONSOLE:690] "initSDK: AppBridge is defined. Calling AppBridge.core.ready() with timeout.", source: about:blank (690)
+I/flutter ( 6648): AAAAAaction===ready
+I/flutter ( 6648): AAAAAaction==ready
+I/flutter ( 6648): JS: AppBridge.triggerInitSDK() called in WebView.
+I/chromium( 6648): [INFO:CONSOLE:692] "initSDK: AppBridge.core.ready() resolved. Calling AppBridge.core.getVersion() with timeout.", source: about:blank (692)
+I/flutter ( 6648): AAAAAaction===getVersion
+I/flutter ( 6648): AAAAAaction==getVersion
+I/chromium( 6648): [INFO:CONSOLE:695] "initSDK: AppBridge.core.getVersion() resolved with: {
+I/chromium( 6648):   "code": 0,
+I/chromium( 6648):   "data": {
+I/chromium( 6648):     "bridgeVersion": "1.0.3",
+I/chromium( 6648):     "appId": "com.example.appbridgenew_example",
+I/chromium( 6648):     "appName": "appbridgenew",
+I/chromium( 6648):     "packageName": "com.example.appbridgenew_example",
+I/chromium( 6648):     "appVersion": "1.0",
+I/chromium( 6648):     "buildNumber": "1",
+I/chromium( 6648):     "platform": "Android",
+I/chromium( 6648):     "systemType": "Android",
+I/chromium( 6648):     "osVersion": "Android 15",
+I/chromium( 6648):     "manufacturer": "Google",
+I/chromium( 6648):     "deviceModel": "sdk_gphone64_arm64",
+I/chromium( 6648):     "brand": "google",
+I/chromium( 6648):     "sdkInt": 35,
+I/chromium( 6648):     "channel": "AppStore",
+I/chromium( 6648):     "region": "US",
+I/chromium( 6648):     "lang": "en",
+I/chromium( 6648):     "isDebug": false
+I/chromium( 6648):   },
+I/chromium( 6648):   "msg": null
+I/chromium( 6648): }", source: about:blank (695)
+I/flutter ( 6648): AAAAAaction===emit
+I/chromium( 6648): [INFO:CONSOLE:703] "initSDK: AppBridge.events.emit('ready') called. Initialization complete.", source: about:blank (703)
+I/chromium( 6648): [INFO:CONSOLE:750] "initSDK: Automatically calling downloadStart().", source: about:blank (750)
+I/chromium( 6648): [INFO:CONSOLE:1072] "downloadStart: Generated uniqueId: download-1766693698291-25s7x95", source: about:blank (1072)
+I/flutter ( 6648): AAAAAaction===start
+I/flutter ( 6648): AAAAAAB==start
+D/EGL_emulation( 6648): app_time_stats: avg=181.47ms min=43.16ms max=487.70ms count=6
+D/EGL_emulation( 6648): app_time_stats: avg=91.71ms min=10.85ms max=659.26ms count=11
+D/EGL_emulation( 6648): app_time_stats: avg=201.10ms min=5.27ms max=1426.51ms count=12
+I/flutter ( 6648): DownloadModule: _startDownload finished, FlutterDownloader taskId: d644d12f-d12b-4353-8bb0-9437fe6d7091, savedDir: /storage/emulated/0/Android/data/com.example.appbridgenew_example/files/Download
+I/chromium( 6648): [INFO:CONSOLE:1077] "downloadStart: Current download taskId set to: d644d12f-d12b-4353-8bb0-9437fe6d7091", source: about:blank (1077)
+D/CompatChangeReporter( 6648): Compat change id reported: 253665015; UID 10228; state: ENABLED
+D/CompatChangeReporter( 6648): Compat change id reported: 263076149; UID 10228; state: ENABLED
+D/ProfileInstaller( 6648): Installing profile for com.example.appbridgenew_example
+D/DownloadWorker( 6648): DownloadWorker{url=https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk,filename=1766693698291_yjdm_01_2.28.apk,savedDir=/storage/emulated/0/Android/data/com.example.appbridgenew_example/files/Download,header={},isResume=false,status=ENQUEUED
+D/DownloadWorker( 6648): Update notification: {notificationId: 23, title: 1766693698291_yjdm_01_2.28.apk, status: RUNNING, progress: 0}
+D/DownloadWorker( 6648): Open connection to https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk
+D/DownloadWorker( 6648): Headers = {}
+D/TrafficStats( 6648): tagSocket(339) with statsTag=0xffffffff, statsUid=-1
+D/DownloadWorker( 6648): Content-Type = application/octet-stream
+D/DownloadWorker( 6648): Content-Length = 27672810
+D/DownloadWorker( 6648): Charset = null
+D/DownloadWorker( 6648): fileName = 1766693698291_yjdm_01_2.28.apk
+D/DownloadWorker( 6648): Update too frequently!!!!, this should be dropped
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 0.00KB/s", source: about:blank (709)
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 0.00KB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update too frequently!!!!, this should be dropped
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 5.54 MB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update notification: {notificationId: 23, title: 1766693698291_yjdm_01_2.28.apk, status: RUNNING, progress: 23}
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 0.00KB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update notification: {notificationId: 23, title: 1766693698291_yjdm_01_2.28.apk, status: RUNNING, progress: 34}
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 3.80 MB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update too frequently!!!!, this should be dropped
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 5.20 MB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update notification: {notificationId: 23, title: 1766693698291_yjdm_01_2.28.apk, status: RUNNING, progress: 56}
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 2.99 MB/s", source: about:blank (709)
+W/idgenew_example( 6648): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~Z5ScuDz3kb0pWVfQI1Olww==/com.google.android.webview-2v7e02EyZQL0T9CnTAX6zw==/base.apk' with 2 weak references
+I/idgenew_example( 6648): Compiler allocated 4384KB to compile void vn.hunghd.flutterdownloader.DownloadWorker.downloadFile(android.content.Context, java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean, int)
+D/DownloadWorker( 6648): Update too frequently!!!!, this should be dropped
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 4.83 MB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update notification: {notificationId: 23, title: 1766693698291_yjdm_01_2.28.apk, status: RUNNING, progress: 78}
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 4.29 MB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update too frequently!!!!, this should be dropped
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 4.72 MB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Update notification: {notificationId: 23, title: 1766693698291_yjdm_01_2.28.apk, status: RUNNING, progress: 100}
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 4.57 MB/s", source: about:blank (709)
+D/DownloadWorker( 6648): Setting an intent to open the file /storage/emulated/0/Android/data/com.example.appbridgenew_example/files/Download/1766693698291_yjdm_01_2.28.apk
+D/DownloadWorker( 6648): Update too frequently!!!!, but it is the final update, we should sleep a second to ensure the update call can be processed
+W/SQLiteLog( 6648): (28) double-quoted string literal: "d644d12f-d12b-4353-8bb0-9437fe6d7091"
+I/chromium( 6648): [INFO:CONSOLE:708] "WebView received download data via AppBridge.events.on: [object Object]", source: about:blank (708)
+I/chromium( 6648): [INFO:CONSOLE:709] "WebView received downloadData.speed: 0.00KB/s", source: about:blank (709)
+I/chromium( 6648): [INFO:CONSOLE:245] "Saved APK path for installation: /storage/emulated/0/Android/data/com.example.appbridgenew_example/files/Download/1766693698291_yjdm_01_2.28.apk", source: about:blank (245)
+D/EGL_emulation( 6648): app_time_stats: avg=411.41ms min=2.21ms max=6627.01ms count=17
+D/EGL_emulation( 6648): app_time_stats: avg=623.41ms min=11.89ms max=6663.85ms count=11
+D/EGL_emulation( 6648): app_time_stats: avg=615.99ms min=4.80ms max=6664.67ms count=11
+D/DownloadWorker( 6648): Update notification: {notificationId: 23, title: 1766693698291_yjdm_01_2.28.apk, status: COMPLETE, progress: 100}
+D/DownloadWorker( 6648): File downloaded
+W/JobService( 6648): onNetworkChanged() not implemented in androidx.work.impl.background.systemjob.SystemJobService. Must override in a subclass.
+I/WM-WorkerWrapper( 6648): Worker result SUCCESS for Work [ id=d644d12f-d12b-4353-8bb0-9437fe6d7091, tags={ vn.hunghd.flutterdownloader.DownloadWorker, flutter_download_task } ]
+D/EGL_emulation( 6648): app_time_stats: avg=2979.33ms min=2979.33ms max=2979.33ms count=1
+D/EGL_emulation( 6648): app_time_stats: avg=2978.99ms min=2978.99ms max=2978.99ms count=1
+D/EGL_emulation( 6648): app_time_stats: avg=1501.18ms min=34.08ms max=2968.28ms count=2
+D/CompatChangeReporter( 6648): Compat change id reported: 289878283; UID 10228; state: ENABLED
+D/EGL_emulation( 6648): app_time_stats: avg=25546.88ms min=25546.88ms max=25546.88ms count=1
+D/EGL_emulation( 6648): app_time_stats: avg=25550.81ms min=25550.81ms max=25550.81ms count=1
+D/EGL_emulation( 6648): app_time_stats: avg=25552.48ms min=25552.48ms max=25552.48ms count=1
+D/EGL_emulation( 6648): app_time_stats: avg=17.46ms min=8.95ms max=48.06ms count=58
+D/EGL_emulation( 6648): app_time_stats: avg=13.41ms min=5.13ms max=35.87ms count=58
+D/EGL_emulation( 6648): app_time_stats: avg=17.74ms min=12.92ms max=49.79ms count=57
+D/EGL_emulation( 6648): app_time_stats: avg=16.74ms min=5.56ms max=35.72ms count=60
+D/EGL_emulation( 6648): app_time_stats: avg=7.79ms min=3.94ms max=36.75ms count=60
+D/EGL_emulation( 6648): app_time_stats: avg=16.66ms min=12.53ms max=20.47ms count=60
+D/EGL_emulation( 6648): app_time_stats: avg=17.63ms min=7.63ms max=46.76ms count=59
+D/EGL_emulation( 6648): app_time_stats: avg=10.24ms min=4.36ms max=47.10ms count=59
+D/EGL_emulation( 6648): app_time_stats: avg=17.76ms min=12.36ms max=52.87ms count=59
+I/flutter ( 6648): AAAAAaction===open
+I/flutter ( 6648): NovelReaderPage: initState called.
+I/flutter ( 6648): NovelReaderPage: _setThemeColors called with themeMode: ThemeMode.system
+I/flutter ( 6648): NovelReaderPage: _setThemeColors - _appBarColor: Color(0xff007aff), _appBarForegroundColor: Color(0xffffffff), _bottomBarColor: Color(0xdd000000), _textColor: Color(0xffffffff), _scaffoldBackgroundColor: Color(0xff303030)
+I/flutter ( 6648): NovelReaderPage: _loadNovelContent started.
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 0, Pages count: 0
+D/EGL_emulation( 6648): app_time_stats: avg=38.59ms min=3.59ms max=314.56ms count=26
+D/EGL_emulation( 6648): app_time_stats: avg=34.21ms min=3.57ms max=301.82ms count=26
+W/WindowOnBackDispatcher( 6648): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 6648): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+D/EGL_emulation( 6648): app_time_stats: avg=45.54ms min=1.82ms max=299.00ms count=20
+I/flutter ( 6648): NovelReaderPage: Loaded sample_novel.txt. Content length: 1161
+I/flutter ( 6648): NovelReaderPage: Chapters loaded. Total chapters: 4
+I/flutter ( 6648): NovelReaderPage: _loadNovelContent finished.
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 0
+I/flutter ( 6648): NovelReaderPage: _paginateContent started with constraints: BoxConstraints(0.0<=w<=411.4, 0.0<=h<=547.4)
+I/flutter ( 6648): NovelReaderPage: _paginateContent - textWidth: 379.42857142857144, textHeight: 515.4285714285714, _fontSize: 18.0
+I/flutter ( 6648): NovelReaderPage: _paginateContent returning 2 pages.
+I/flutter ( 6648): NovelReaderPage: LayoutBuilder paginated. _pages.length: 2, Total pages: 2, _currentPage: 1
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=293.07ms min=2.01ms max=2140.27ms count=8
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=15.02ms min=5.43ms max=60.15ms count=51
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=695.97ms min=16.61ms max=2049.71ms count=3
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=37.03ms min=9.04ms max=957.75ms count=47
+I/flutter ( 6648): 语音朗读按钮点击
+D/EGL_emulation( 6648): app_time_stats: avg=90.91ms min=2.06ms max=3001.24ms count=38
+I/flutter ( 6648): 主题切换按钮点击
+D/EGL_emulation( 6648): app_time_stats: avg=29.50ms min=14.43ms max=519.04ms count=39
+I/flutter ( 6648): 主题切换按钮点击
+D/EGL_emulation( 6648): app_time_stats: avg=38.82ms min=14.03ms max=883.71ms count=39
+I/flutter ( 6648): 收藏按钮点击，当前收藏状态: true
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): 收藏按钮点击，当前收藏状态: false
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=25.38ms min=8.04ms max=353.79ms count=40
+I/flutter ( 6648): 主题切换按钮点击
+D/EGL_emulation( 6648): app_time_stats: avg=23.81ms min=11.62ms max=318.11ms count=42
+I/flutter ( 6648): 收藏按钮点击，当前收藏状态: true
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=17.54ms min=11.72ms max=66.63ms count=57
+I/flutter ( 6648): 主题切换按钮点击
+D/EGL_emulation( 6648): app_time_stats: avg=128.99ms min=6.11ms max=6161.95ms count=55
+I/flutter ( 6648): NovelReaderPage: _onBackButtonPressed called.
+I/flutter ( 6648): NovelReaderPage: Navigator can pop. Popping...
+I/flutter ( 6648): NovelReaderPage: Pop successful.
+D/EGL_emulation( 6648): app_time_stats: avg=3572.25ms min=12.84ms max=24906.64ms count=7
+D/EGL_emulation( 6648): app_time_stats: avg=3117.86ms min=5.11ms max=24782.40ms count=8
+D/EGL_emulation( 6648): app_time_stats: avg=37.02ms min=1.97ms max=902.36ms count=28
+I/flutter ( 6648): AAAAAaction===open
+I/flutter ( 6648): NovelReaderPage: initState called.
+I/flutter ( 6648): NovelReaderPage: _setThemeColors called with themeMode: ThemeMode.system
+I/flutter ( 6648): NovelReaderPage: _setThemeColors - _appBarColor: Color(0xff007aff), _appBarForegroundColor: Color(0xffffffff), _bottomBarColor: Color(0xdd000000), _textColor: Color(0xffffffff), _scaffoldBackgroundColor: Color(0xff303030)
+I/flutter ( 6648): NovelReaderPage: _loadNovelContent started.
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 0, Pages count: 0
+I/flutter ( 6648): NovelReaderPage: Loaded sample_novel.txt. Content length: 1161
+I/flutter ( 6648): NovelReaderPage: Chapters loaded. Total chapters: 4
+I/flutter ( 6648): NovelReaderPage: _loadNovelContent finished.
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 0
+W/WindowOnBackDispatcher( 6648): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 6648): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+I/flutter ( 6648): NovelReaderPage: _paginateContent started with constraints: BoxConstraints(0.0<=w<=411.4, 0.0<=h<=547.4)
+I/flutter ( 6648): NovelReaderPage: _paginateContent - textWidth: 379.42857142857144, textHeight: 515.4285714285714, _fontSize: 18.0
+I/flutter ( 6648): NovelReaderPage: _paginateContent returning 2 pages.
+I/flutter ( 6648): NovelReaderPage: LayoutBuilder paginated. _pages.length: 2, Total pages: 2, _currentPage: 1
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=62.63ms min=1.56ms max=961.45ms count=18
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=28.89ms min=6.70ms max=619.51ms count=48
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=24.52ms min=6.01ms max=324.04ms count=41
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=30.54ms min=12.42ms max=500.03ms count=36
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=29.93ms min=10.96ms max=414.54ms count=40
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+I/flutter ( 6648): NovelReaderPage: build method called. _currentThemeMode: ThemeMode.system, _appBarColor: Color(0xff007aff), _textColor: Color(0xffffffff), Chapters loaded: 4, Pages count: 2
+D/EGL_emulation( 6648): app_time_stats: avg=18.43ms min=11.17ms max=121.04ms count=55
+

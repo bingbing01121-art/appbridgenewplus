@@ -1,0 +1,48 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' } // Add JitPack for FFmpeg-Kit
+    }
+    configurations.all {
+        resolutionStrategy {
+            force "org.jetbrains.kotlin:kotlin-stdlib:1.7.10"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.7.10"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.7.10"
+            force "org.jetbrains.kotlin:kotlin-stdlib-common:1.7.10"
+        }
+    }
+}
+
+ext {
+    compileSdkVersion = 34
+    minSdkVersion = 21
+    targetSdkVersion = 34
+    kotlin_version = '1.7.10' // Explicitly set Kotlin version for example project
+}
+
+subprojects {
+    afterEvaluate { project ->
+        if (project.plugins.hasPlugin('android-library')) {
+            android {
+                compileSdk rootProject.ext.compileSdkVersion
+                defaultConfig {
+                    minSdk rootProject.ext.minSdkVersion
+                    targetSdk rootProject.ext.targetSdkVersion
+                }
+            }
+        }
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

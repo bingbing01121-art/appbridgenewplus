@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="appbridge_blue">#007AFF</color>
+    <color name="primary_blue">#007AFF</color>
+    <color name="danmaku_background_color">#8091cbfb</color> <!-- 半透明浅蓝色 -->
+
+    <!-- Novel Module Colors -->
+    <color name="light_app_bar_background">#007AFF</color> <!-- 与 appbridge_blue 一致 -->
+    <color name="light_bottom_bar_background">#CC007AFF</color> <!-- 80% 透明度的 appbridge_blue -->
+    <color name="dark_app_bar_background">#1A1A1A</color> <!-- 深色背景 -->
+    <color name="dark_bottom_bar_background">#CC1A1A1A</color> <!-- 80% 透明度的深色背景 -->
+</resources>

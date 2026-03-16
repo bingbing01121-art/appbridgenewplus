@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- This covers getFilesDir() and its subdirectories -->
+    <files-path name="files_path" path="."/>
+    <!-- This covers getExternalFilesDir() and its subdirectories -->
+    <external-files-path name="external_files_path" path="."/>
+    <!-- This covers Environment.getExternalStorageDirectory() and its subdirectories -->
+    <external-path name="external_path" path="."/>
+    <!-- Specific for flutter_downloader's default internal path if it puts files in a 'Download' subdir -->
+    <files-path name="downloads" path="Download/"/>
+    <!-- Specific for flutter_downloader's default external path if it puts files in a 'Download' subdir -->
+    <external-files-path name="external_downloads" path="Download/"/>
+    
+    <!-- Explicitly added to cover the 'app_flutter' directory, which getApplicationDocumentsDirectory() often points to -->
+    <files-path name="flutter_app_data" path="app_flutter/"/>
+</paths>

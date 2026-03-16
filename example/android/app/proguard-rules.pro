@@ -1,0 +1,4 @@
+-keep class com.example.appbridgenew.** { *; }
+-keep class io.flutter.plugins.** { *; }
+-keep class vn.hunghd.flutterdownloader.* { *; }
+-dontwarn vn.hunghd.flutterdownloader.*

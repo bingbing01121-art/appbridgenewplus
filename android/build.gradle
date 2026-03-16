@@ -1,0 +1,113 @@
+group = "com.example.appbridgenew"
+version = "1.0-SNAPSHOT"
+
+buildscript {
+    ext.kotlin_version = "1.8.0"
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:7.3.0")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
+    }
+}
+
+ext {
+    compileSdkVersion = 34
+    minSdkVersion = 24
+    targetSdkVersion = 34
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+subprojects {
+    project.plugins.whenPluginAdded { plugin ->
+        if (plugin.class.name.startsWith("org.jetbrains.kotlin")) {
+            project.kotlin.sourceSets.all {
+                languageSettings.languageVersion = "1.8"
+            }
+        }
+    }
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://maven.aliyun.com/repository/public/' } // ffmpeg使用
+        maven { // ffmpeg使用
+            url 'https://github.com/arthenica/ffmpeg-kit/releases'
+            content {
+                includeGroup "com.arthenica"
+            }
+        }
+    }
+}
+
+android {
+    if (project.android.hasProperty("namespace")) {
+        namespace = "com.example.appbridgenew"
+    }
+
+    compileSdk 34
+    // ndkVersion = flutter.ndkVersion // Commented out to avoid flutter object resolution issues
+
+    lintOptions {
+        disable 'GradleCompatible'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+        test.java.srcDirs += "src/test/kotlin"
+    }
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    dependencies {
+        testImplementation("org.jetbrains.kotlin:kotlin-test")
+        testImplementation("org.mockito:mockito-core:5.0.0")
+        implementation 'androidx.annotation:annotation:1.5.0'
+        implementation 'androidx.appcompat:appcompat:1.6.1' // Added for AppCompatActivity
+        implementation 'com.google.android.material:material:1.11.0' // Added for Material Components
+        implementation 'com.arthenica:ffmpeg-kit-full:6.0-2'
+        implementation "androidx.viewpager2:viewpager2:1.0.0" // Added for ViewPager2
+        implementation "androidx.fragment:fragment-ktx:1.3.6" // Added for Fragment support
+
+        // ExoPlayer (Media3) dependencies
+        implementation 'androidx.media3:media3-exoplayer:1.2.0'
+        implementation 'androidx.media3:media3-ui:1.2.0'
+        implementation 'androidx.media3:media3-session:1.2.0'
+    }
+
+    testOptions {
+        unitTests.all {
+            useJUnitPlatform()
+
+            testLogging {
+               events "passed", "skipped", "failed", "standardOut", "standardError"
+               outputs.upToDateWhen {false}
+               showStandardStreams = true
+            }
+        }
+    }
+}

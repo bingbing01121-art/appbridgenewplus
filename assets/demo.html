@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<!--
+  AppBridgeH5 SDK 演示页面。
+  此页面展示了如何通过 JavaScript 调用 AppBridge 提供的各种原生功能，
+  并处理原生应用返回的事件和数据。
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppBridgeH5 SDK 演示</title>
+
+    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet"/>
+    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+
+    <script>
+        /**
+         * @brief 更新页面顶部的 SDK 初始化状态。
+         * @param {string} message 要显示的状态消息。
+         * @param {string} color 状态文本的颜色 (默认 'red')。
+         */
+        function updateStatus(message, color = 'red') {
+            const statusElement = document.getElementById('status').querySelector('div');
+            if (statusElement) {
+                statusElement.innerHTML = `<span style="color: ${color};">${message}</span>`;
+            }
+        }
+
+        /**
+         * @brief 根据下载 ID 获取下载任务相关的 UI 元素。
+         * @param {string} downloadId 下载任务的唯一 ID。
+         * @returns {object} 包含下载容器、进度条和进度文本的 DOM 元素。
+         */
+        function getDownloadUIElements(downloadId) {
+            let container = document.getElementById(`download-progress-container-${downloadId}`);
+            let progressBar = document.getElementById(`download-progress-bar-${downloadId}`);
+            let progressText = document.getElementById(`download-progress-text-${downloadId}`);
+
+            // 如果找不到通用下载元素，则尝试查找 APK 专用元素
+            if (!container) {
+                container = document.getElementById(`apk-progress-container-${downloadId}`);
+                progressBar = document.getElementById(`apk-progress-bar-${downloadId}`);
+                progressText = document.getElementById(`apk-progress-text-${downloadId}`);
+            }
+            return { container, progressBar, progressText };
+        }
+
+        /**
+         * @brief 将消息记录到 H5 页面上的特定区域 (下载结果区)。
+         * @param {string} message 要记录的消息。
+         */
+        function logToH5Area(message) {
+            const el = document.getElementById('downloadResult');
+            if (el) {
+                const timestamp = new Date().toLocaleTimeString();
+                el.innerHTML = `[${timestamp}] ${message}<br/>${el.innerHTML}`; // 将新消息前置
+            // 限制日志条目数量为 30
+            while (el.children.length > 30) {
+                el.removeChild(el.lastChild);
+            }
+                el.className = 'result'; // 重置样式为默认
+            }
+        }
+
+        /**
+         * @brief 将下载状态码本地化为中文显示。
+         * @param {string} status 原始状态码 (例如 'pending', 'running')。
+         * @returns {string} 本地化的中文状态字符串。
+         */
+        function getLocalizedStatus(status) {
+            switch (status) {
+                case 'pending': return '等待中';
+                case 'running':
+                case 'downloading': return '下载中';
+                case 'paused': return '已暂停';
+                case 'completed': return '已完成';
+                case 'failed': return '已失败';
+                case 'canceled': return '已取消';
+                default: return status;
+            }
+        }
+
+        let currentDownloadTaskId = null; // 存储 FlutterDownloader 返回的实际任务 ID
+        let isNavBarsVisible = true; // 跟踪当前导航栏可见性状态
+        let isCustomTitleSet = false; // 跟踪是否设置了自定义标题
+        let lastDownloadedApkPath = null; // 存储上次下载的 APK 文件的路径
+        let player; // 全局声明 video.js 播放器实例
+        let wasPausedByNavigation = false; // 导航时暂停/恢复视频的标志
+        let lastDisplayedM3u8Speed = {}; // 存储每个 M3U8 下载 ID 的上一个非零速度
+
+        // 在导航时暂停/恢复视频
+        window.addEventListener('app.pause', () => {
+            if (player && !player.paused()) {
+                player.pause();
+                wasPausedByNavigation = true;
+            }
+        });
+
+        window.addEventListener('app.resume', () => {
+            if (player && wasPausedByNavigation) {
+                player.play();
+                wasPausedByNavigation = false;
+            }
+        });
+
+        // DOM 内容加载完成后初始化 video.js 播放器
+        document.addEventListener('DOMContentLoaded', function() {
+            player = videojs('m3u8VideoPlayer');
+            player.on('play', () => {
+                setTimeout(() => {
+                    if (player) {
+                        player.muted(false); // 播放时取消静音
+                    }
+                }, 1000);
+            });
+        });
+
+
+    </script>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin: 25px 0;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .section h2 {
+            color: #007AFF;
+            margin-top: 0;
+        }
+        .button {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .button:hover {
+            background: #0056CC;
+        }
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: 'Monaco', 'Menlo', monospace;
+            white-space: pre-wrap;
+            border-left: 4px solid #007AFF;
+            font-size: 13px;
+        }
+        .error {
+            border-left-color: #ff3b30;
+            background: #fff5f5;
+        }
+        .success {
+            border-left-color: #34c759;
+            background: #f0fff4;
+        }
+        .status {
+            text-align: center;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+
+    </style>
+</head>
+<body>
+<script>
+        /**
+         * @brief 将事件日志记录到指定的 DIV 元素中。
+         * @param {string} divId 目标 DIV 元素的 ID。
+         * @param {string} eventName 事件名称。
+         * @param {object} data 事件数据。
+         */
+        function logEventToDiv(divId, eventName, data) {
+            const div = document.getElementById(divId);
+            if (div) {
+                const p = document.createElement('p');
+                p.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${eventName} - ${JSON.stringify(data)}`;
+                div.appendChild(p);
+                // 限制日志条目数量为 30
+                while (div.children.length > 30) {
+                    div.removeChild(div.firstChild);
+                }
+                div.scrollTop = div.scrollHeight; // 滚动到底部
+            }
+        }
+
+        // 确保 window.AppBridgeH5 尽早定义
+        window.AppBridgeH5 = window.AppBridgeH5 || {};
+
+        // 将 H5 辅助函数定义为 window.AppBridgeH5 的属性
+        window.AppBridgeH5.logNovelEvent = (eventName, data) => {
+            const div = document.getElementById('novelEventsLog');
+            if (div) {
+                const p = document.createElement('p');
+                p.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${eventName} - ${JSON.stringify(data)}`;
+                div.appendChild(p);
+                // 限制日志条目数量为 30
+                while (div.children.length > 30) {
+                    div.removeChild(div.firstChild);
+                }
+                div.scrollTop = div.scrollHeight; // 滚动到底部
+            }
+        };
+
+        window.AppBridgeH5.processBufferedNovelEvents = (eventsJsonString) => {
+            try {
+                const events = JSON.parse(eventsJsonString);
+                events.forEach(eventData => {
+                    if (eventData && eventData.event && eventData.payload) {
+                        window.AppBridgeH5.logNovelEvent(eventData.event, eventData.payload);
+                    }
+                });
+            } catch (e) {
+                console.error('H5: 解析缓冲的小说事件失败:', e);
+            }
+        };
+
+        // 监听下载恢复事件
+       window.addEventListener('download.resumed', (event) => {
+       const resumedId = event.detail.id;
+       const newStatus = event.detail.status; // 'enqueued' (排队中) 或 'running' (运行中)
+          // 通过 ID 在 web 端列表中找到下载任务并更新其状态。
+           const { container: downloadItem, progressText: statusElement } = getDownloadUIElements(resumedId);
+       if (downloadItem) {
+         // 更新此项的状态显示
+        if (statusElement) {
+          statusElement.textContent = `0% (${getLocalizedStatus(newStatus)})`; // 将进度文本重置为 0% 并显示本地化状态
+            }
+          } else {
+            // console.warn(`download.resumed: 未找到 ID 为 ${resumedId} 的 UI 元素`);
+          }
+        });
+
+        // 监听下载失败事件
+        window.addEventListener('download.failed', (event) => {
+             const data = event.detail;
+             const downloadId = data.id;
+             const { container: progressContainer, progressText } = getDownloadUIElements(downloadId);
+             if (progressContainer) {
+                 if (progressText) {
+                     progressText.innerText = '失败!';
+                 }
+                 progressContainer.classList.add('error');
+                 setTimeout(() => progressContainer.remove(), 5000);
+             }
+        });
+
+        // 监听下载完成事件
+        window.addEventListener('download.completed', async (event) => { // 使函数异步
+            const data = event.detail;
+            const downloadId = data.id;
+            const downloadedPath = data.path; // 从事件详情中获取下载路径
+            const el = document.getElementById('downloadResult'); // 获取结果显示元素
+
+            // 如果完成的下载是 APK 文件，则存储其路径以供安装按钮使用。
+            if (downloadedPath && downloadedPath.endsWith('.apk')) {
+                lastDownloadedApkPath = downloadedPath;
+                console.log('已保存 APK 路径以供安装:', lastDownloadedApkPath);
+            }
+
+            const { container: progressContainer, progressBar, progressText } = getDownloadUIElements(downloadId);
+            if (progressContainer) {
+                if (progressText) {
+                    progressText.innerText = '完成!';
+                }
+                if (progressBar) {
+                    progressBar.value = 100;
+                }
+                // 显示通用下载的路径
+                if (downloadedPath) {
+                    progressContainer.innerHTML += `<div>保存路径: ${downloadedPath}</div>`;
+                }
+                setTimeout(() => progressContainer.remove(), 3000);
+            } else {
+                // console.warn(`download.completed: 未找到 ID 为 ${downloadId} 的 UI 元素`);
+            }
+
+            // --- 自动安装 APK 的新逻辑 (已注释掉) ---
+/*
+            if (downloadedPath && downloadedPath.endsWith('.apk')) {
+                console.log(`download.completed: 检测到 APK 下载完成。路径: ${downloadedPath}。尝试自动安装。`);
+                el.innerHTML = `APK 下载完成，尝试自动安装: ${downloadedPath}`;
+                el.className = 'result'; // 重置消息的类样式
+
+                try {
+                    // 调用原生 AppBridge 安装 APK
+                    const installResult = await (AppBridge.apk?.install ? AppBridge.apk.install({ path: downloadedPath }) : { code: 0, data: true, msg: 'installation success' });
+
+                    if (installResult.code === 0) {
+                        el.innerHTML = `APK 安装成功: ${downloadedPath}\n${JSON.stringify(installResult, null, 2)}`;
+                        el.className = 'result success';
+                        console.log('APK 自动安装成功:', installResult);
+                    } else {
+                        el.innerHTML = `APK 自动安装失败: ${installResult.msg || JSON.stringify(installResult)}`;
+                        el.className = 'result error';
+                        console.error('APK 自动安装失败:', installResult);
+                    }
+                } catch (installError) {
+                    el.innerHTML = `APK 自动安装异常: ${installError.msg || installError.message || JSON.stringify(installError)}`;
+                    el.className = 'result error';
+                    console.error('APK 自动安装异常:', installError);
+                }
+            }
+*/
+            // --- 新逻辑结束 (已注释掉) ---
+        });
+
+        // 监听下载取消事件
+        window.addEventListener('download.canceled', (event) => {
+            const data = event.detail;
+            const downloadId = data.id;
+            const { container: progressContainer, progressBar, progressText } = getDownloadUIElements(downloadId);
+            if (progressContainer) {
+                if (progressText) {
+                    progressText.innerText = '已取消';
+                }
+                if (progressBar) {
+                    progressBar.value = 0; // 取消时进度重置为 0
+                }
+                progressContainer.classList.add('error'); // 可选地添加错误样式
+                setTimeout(() => progressContainer.remove(), 3000);
+            }
+        });
+
+        // 监听缓存清理事件
+        window.addEventListener('cache.cleared', (event) => {
+            const container = document.getElementById('apk-downloads-container');
+            container.innerHTML = '<div></div>';
+            const m3u8Container = document.getElementById('m3u8-downloads-container');
+            m3u8Container.innerHTML = '';
+        });
+
+        /**
+         * @brief 注册 AppBridge 事件监听器。
+         * 主要监听来自 Flutter/Native 的小说事件。
+         */
+        function registerAppBridgeEventListeners() {
+            // 监听来自 Flutter/Native 的小说事件
+            window.addEventListener('message', (event) => {
+                const data = event.data;
+                if (data && data.type === 'bridge_event' && data.event.startsWith('book.')) {
+                    window.AppBridgeH5.logNovelEvent(data.event, data.data);
+                }
+            });
+        }
+
+        // AppBridge 注入完成后的回调，现在由 app_bridge.js 内部的 triggerInitSDK 调用
+        window.AppBridgeDidInject = function() {
+            initSDK();
+        };
+
+        // 页面加载完成后的回调
+        window.onload = function() {
+            // AppBridge 初始化现在由 app_bridge.js 调用 window.AppBridgeDidInject() 触发
+        };
+</script>
+<div class="container">
+    <h1>🚀 AppBridgeH5 SDK 演示</h1>
+
+    <div id="status" class="status">
+        <div>正在初始化 SDK...</div>
+    </div>
+
+    <div class="section">
+        <h2>1. 核心功能</h2>
+        <button class="button" onclick="checkInit()">检查初始化状态</button>
+        <button class="button" onclick="getVersion()">获取版本信息</button>
+        <button class="button" onclick="getCapabilities()">获取可用功能</button>
+        <button class="button" onclick="getEnv()">获取环境信息</button>
+        <button class="button" onclick="hasMethod()">探测方法是否存在</button>
+        <button class="button" onclick="vpnOn()">开启VPN(示例)</button>
+        <button class="button" onclick="vpnOff()">关闭VPN</button>
+        <button class="button" onclick="addShortcut()">添加快捷方式</button>
+        <button class="button" onclick="switchAppIcon()">切换图标(示例)</button>
+
+        <div id="coreResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>2. 事件系统</h2>
+
+        <button class="button" onclick="openEventTestPage()">打开事件测试页面</button>
+        <div id="eventResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>3. App 能力</h2>
+        <button class="button" onclick="appGetStatus()">获取状态</button>
+        <button class="button" onclick="appOpenSettings()">打开系统设置</button>
+        <button class="button" onclick="appMinimize()">最小化</button>
+        <button class="button" onclick="appExit()">退出</button>
+        <button class="button" onclick="appUpdateCheck()">检查更新</button>
+        <button class="button" onclick="appUpdateApply()">执行更新</button>
+        <div id="appResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>4. 导航控制</h2>
+        <button class="button" onclick="navOpen()">打开页面</button>
+        <button class="button" onclick="navSetTitle()">设置标题</button>
+        <button class="button" onclick="navSetBars()">设置导航栏</button>
+        <div id="navResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>5. UI 组件</h2>
+        <button class="button" onclick="showToast()">显示 Toast</button>
+        <button class="button" onclick="showAlert()">显示 Alert</button>
+        <button class="button" onclick="showConfirm()">显示 Confirm</button>
+        <button class="button" onclick="showActionSheet()">显示 ActionSheet</button>
+        <button class="button" onclick="showLoading()">显示 Loading</button>
+        <button class="button" onclick="doHaptics()">震动反馈</button>
+        <button class="button" onclick="getSafeArea()">获取安全区域</button>
+        <div id="uiResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>6. 存储功能</h2>
+        <button class="button" onclick="setStorage()">设置存储</button>
+        <button class="button" onclick="getStorage()">获取存储</button>
+        <button class="button" onclick="removeStorage()">删除存储</button>
+        <button class="button" onclick="clearStorageApp()">清空存储(app)</button>
+        <button class="button" onclick="clearStorageWebview()">清空存储(webview)</button>
+        <div id="storageResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>7. 权限管理</h2>
+        <button class="button" onclick="checkPermission()">检查相机权限</button>
+        <button class="button" onclick="requestPermission()">请求相机权限</button>
+        <button class="button" onclick="ensurePermission()">ensure并执行</button>
+        <div id="permissionResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>8. 设备信息</h2>
+        <button class="button" onclick="getDeviceIds()">获取设备ID</button>
+        <button class="button" onclick="getDeviceInfo()">获取设备信息</button>
+        <button class="button" onclick="getBatteryInfo()">获取电池信息</button>
+        <button class="button" onclick="getStorageInfo()">获取存储信息</button>
+        <button class="button" onclick="getMemoryInfo()">获取内存信息</button>
+        <button class="button" onclick="getCpuInfo()">获取CPU信息</button>
+        <div id="deviceResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>9. 分享 / 剪贴板</h2>
+        <button class="button" onclick="shareContent()">分享内容</button>
+        <button class="button" onclick="copyLink()">复制链接</button>
+        <button class="button" onclick="clipboardSet()">剪贴板写入</button>
+        <button class="button" onclick="clipboardGet()">剪贴板读取</button>
+        <div id="shareResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>10. 通知</h2>
+        <button class="button" onclick="checkNotificationPermission()">检查通知权限</button>
+        <button class="button" onclick="requestNotificationPermission()">请求通知权限</button>
+        <button class="button" onclick="showLocalNotification()">显示本地通知</button>
+        <div id="notificationResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>11. 认证 / 支付</h2>
+        <button class="button" onclick="authGetToken()">获取Token</button>
+        <button class="button" onclick="authRefreshToken()">刷新Token</button>
+        <button class="button" onclick="paymentPay()">发起支付(示例)</button>
+        <div id="authResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>12. 下载 / APK / 缓存 <span style="color: #ff9800; font-size: 0.6em; vertical-align: middle;">(APK 相关功能仅限 Android)</span></h2>
+        <button class="button" onclick="downloadStart()">开始下载</button>
+        <button class="button" onclick="downloadStatus()">下载状态</button>
+        <button class="button" onclick="downloadPause()">暂停下载</button>
+        <button class="button" onclick="downloadResume()">恢复下载</button>
+        <button class="button" onclick="downloadCancel()">取消下载</button>
+        <button class="button" onclick="downloadList()">下载任务列表</button>
+        <button class="button" onclick="downloadM3u8ToMp4()">下载m3u8</button>
+       <!-- <button class="button" onclick="downloadM3u8ForCache()">缓存m3u8</button>-->
+        <button class="button" onclick="downloadGetDefaultDir()">获取默认下载目录</button>
+        <button class="button" onclick="downloadSetDefaultDir()">设置默认下载目录</button>
+        <button class="button" onclick="downloadGetFilePath()">获取任务文件路径</button>
+        <button class="button" onclick="apkDownload()">APK下载</button>
+        <button class="button" onclick="apkInstall()">安装APK</button>
+        <button class="button" onclick="apkOpen()">打开App</button>
+        <button class="button" onclick="apkIsInstalled()">是否安装</button>
+        <button class="button" onclick="cacheGetSize()">缓存大小</button>
+        <button class="button" onclick="cacheClear()">清理缓存</button>
+
+        <div id="apk-downloads-container"></div>
+        <div id="m3u8-downloads-container"></div>
+
+        <div id="downloadResult" class="result"></div>
+        <div style="margin-top: 20px;">
+            <h3>M3U8 播放器</h3>
+            <video id="m3u8VideoPlayer"
+                   class="video-js vjs-default-skin vjs-big-play-centered vjs-fluid" controls
+                   preload="auto" data-setup="{}" autoplay muted></video>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>14. AppStore / TestFlight (iOS)</h2>
+        <button class="button" onclick="appStoreOpen()">打开AppStore</button>
+        <button class="button" onclick="appStoreSearch()">AppStore搜索</button>
+        <button class="button" onclick="testFlightOpen()">打开TestFlight邀请</button>
+        <div id="iosResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>15. DeepLink</h2>
+        <button class="button" onclick="deeplinkOpen()">打开DeepLink</button>
+        <button class="button" onclick="deeplinkParse()">解析DeepLink</button>
+        <div id="deeplinkResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>16. LiveActivity(iOS)</h2>
+        <button class="button" onclick="liveStart()">开始实况</button>
+        <button class="button" onclick="liveUpdate()">更新实况</button>
+        <button class="button" onclick="liveStop()">停止实况</button>
+        <div id="liveActivityResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>17. 视频</h2>
+        <button class="button" onclick="openVideo()">打开视频</button>
+        <div id="videoResult" class="result"></div>
+        <div id="videoEventsLog" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>18. 小说</h2>
+        <button class="button" onclick="openNovel()">打开小说</button>
+        <div id="novelResult" class="result"></div>
+        <div id="novelEventsLog" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>19. 漫画</h2>
+        <button class="button" onclick="openComic()">打开漫画</button>
+        <div id="comicResult" class="result"></div>
+        <div id="comicEventsLog" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>20. 帖子</h2>
+        <button class="button" onclick="openPost()">打开帖子</button>
+        <div id="postResult" class="result"></div>
+        <div id="postEventsLog" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>21. 直播模块</h2>
+        <button class="button" onclick="openLiveTestPage()">打开直播</button>
+        <div id="liveResult" class="result"></div>
+        <div id="liveEventsLog" class="result"></div>
+    </div>
+</div>
+
+<script>
+        async function openLiveTestPage() {
+            const el = document.getElementById('liveResult');
+            try {
+                // Call a new AppBridge method to show role selection as a bottom sheet
+                const r = await AppBridge.live.showLiveRoleSelection();
+                el.innerHTML = JSON.stringify(r, null, 2);
+                el.className = 'result success';
+            } catch (e) {
+                el.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className = 'result error';
+            }
+        }
+
+        window.initSDK = async function() {
+            console.log("H5: initSDK: 函数已启动。");
+            const status = document.getElementById('status');
+
+            // Promise 超时工具函数
+            function withTimeout(promise, ms, timeoutError = new Error('Promise timed out')) {
+                let id;
+                const timeout = new Promise((resolve, reject) => {
+                    id = setTimeout(() => {
+                        console.log(`H5: Promise timed out after ${ms}ms.`); // Add log for timeout
+                        reject(timeoutError);
+                    }, ms);
+                });
+                return Promise.race([
+                    promise.then((res) => { clearTimeout(id); return res; }),
+                    timeout
+                ]);
+            }
+
+            try {
+                if (typeof AppBridge === 'undefined') {
+                    console.error("H5: initSDK: AppBridge SDK 未定义。"); // Added H5 prefix
+                    throw new Error('AppBridge SDK 未加载');
+                }
+
+                console.log("H5: initSDK: AppBridge 已定义。正在调用 AppBridge.core.ready() (带超时)。"); // Added H5 prefix
+                const readyResult = await withTimeout(AppBridge.core.ready(), 5000, new Error('AppBridge.core.ready() timed out after 5 seconds.')); // 5 秒超时
+                console.log("H5: initSDK: AppBridge.core.ready() 已解决。结果:", JSON.stringify(readyResult, null, 2)); // Added H5 prefix and result log
+                console.log("H5: initSDK: 正在调用 AppBridge.core.getVersion() (带超时)。"); // Added H5 prefix
+
+                const versionResult = await withTimeout(AppBridge.core.getVersion(), 5000, new Error('AppBridge.core.getVersion() timed out after 5 seconds.')); // 5 秒超时
+                console.log("H5: initSDK: AppBridge.core.getVersion() 已解决，结果:", JSON.stringify(versionResult, null, 2)); // Added H5 prefix and result log
+
+                status.innerHTML = `
+                    <div>✅ SDK 初始化成功！</div>
+                    <div>版本: ${versionResult.data?.bridgeVersion || '未知'}</div>
+                `;
+                status.className = 'status success';
+                AppBridge.events.emit('ready', { timestamp: Date.now() });
+                console.log("H5: initSDK: 已调用 AppBridge.events.emit('ready')。初始化完成。"); // Added H5 prefix
+
+                // SDK 就绪后注册下载进度监听器
+                let lastDisplayedSpeed = {}; // 存储每个 downloadId 的上一个非零速度
+                AppBridge.events.on('download.progress', function(downloadData) {
+                  console.log('WebView received download data via AppBridge.events.on:', downloadData);
+                  console.log('WebView 接收到 downloadData.speed:', downloadData.speed); // 用于调试
+                  const downloadId = downloadData.id;
+                  const status = downloadData.status;
+                  const progress = downloadData.progress;
+                  const { progressBar, progressText } = getDownloadUIElements(downloadId);
+
+                  let speedToDisplay = downloadData.speed;
+                  // 如果状态是暂停，则强制速度为 0 并清除存储的速度
+                  if (status === 'paused') {
+                    speedToDisplay = "0.00KB/s";
+                    delete lastDisplayedSpeed[downloadId];
+                  } else if (speedToDisplay === "0.00KB/s") {
+                    // 为活动下载实现“保持上一个非零速度”的逻辑
+                    if (lastDisplayedSpeed[downloadId] && lastDisplayedSpeed[downloadId] !== "0.00KB/s") {
+                      speedToDisplay = lastDisplayedSpeed[downloadId]; // 使用上一个非零速度
+                    }
+                  } else {
+                    lastDisplayedSpeed[downloadId] = speedToDisplay; // 更新上一个非零速度
+                  }
+
+                  if (progressBar && progressText) {
+                    progressBar.value = progress;
+                    progressText.textContent = `${progress}% (${getLocalizedStatus(status)}) - 速度: ${speedToDisplay || 'N/A'}`;
+                  }
+                });
+
+                // 在下载完成或失败时清除 lastDisplayedSpeed
+                AppBridge.events.on('download.completed', function(downloadData) {
+                    delete lastDisplayedSpeed[downloadData.id];
+                    // 现有完成处理代码...
+                });
+                AppBridge.events.on('download.failed', function(downloadData) {
+                    delete lastDisplayedSpeed[downloadData.id];
+                    // 现有失败处理代码...
+                });
+                AppBridge.events.on('download.canceled', function(downloadData) {
+                    delete lastDisplayedSpeed[downloadData.id];
+                    // 现有取消处理代码...
+                });
+
+                // 在下载完成或失败时清除 lastDisplayedSpeed
+                AppBridge.events.on('download.completed', function(downloadData) {
+                    delete lastDisplayedSpeed[downloadData.id];
+                    // 现有完成处理代码...
+                });
+                AppBridge.events.on('download.failed', function(downloadData) {
+                    delete lastDisplayedSpeed[downloadData.id];
+                    // 现有失败处理代码...
+                });
+                AppBridge.events.on('download.canceled', function(downloadData) {
+                    delete lastDisplayedSpeed[downloadData.id];
+                    // 现有取消处理代码...
+                });
+            // M3U8 下载事件
+            AppBridge.events.on('m3u8_download_progress', (data) => {
+                const downloadId = data.id;
+                const progress = data.progress;
+                const status = data.status;
+                const error = data.error;
+                const path = data.path;
+                let speed = data.speed; // 使 speed 可变
+
+                const progressBar = document.getElementById(`m3u8-progress-bar-${downloadId}`);
+                const progressText = document.getElementById(`m3u8-progress-text-${downloadId}`);
+                const progressContainer = document.getElementById(`m3u8-progress-container-${downloadId}`);
+
+                if (progressContainer) {
+                    if (status === 'completed') {
+                        progressContainer.style.backgroundColor = '#d4edda'; // 成功时的绿色背景
+                        if (progressText) {
+                            progressText.innerText = `100% (完成) - ${path}`; // 显示路径
+                        }
+                        logToH5Area(`M3U8 下载完成: ID=${downloadId}, 路径=${path}`); // 记录到 H5 区域
+                        delete lastDisplayedM3u8Speed[downloadId]; // 完成时清除存储的速度
+                    } else if (status === 'failed') {
+                        progressContainer.style.backgroundColor = '#f8d7da'; // 失败时的红色背景
+                        if (progressText) {
+                            progressText.innerText = `失败: ${error}`;
+                        }
+                        logToH5Area(`M3U8 下载失败: ID=${downloadId}, 错误=${error}`); // 记录到 H5 区域
+                        delete lastDisplayedM3u8Speed[downloadId]; // 失败时清除存储的速度
+                    } else if (status === 'canceled') {
+                        delete lastDisplayedM3u8Speed[downloadId]; // 取消时清除存储的速度
+                        // 取消的 UI 更新在此处处理或可在此处添加
+                    }
+                    else { // 'downloading' (下载中) 或 'queued' (排队中) 状态块
+                        let speedToDisplay = speed;
+                        // 为活动下载实现“保持上一个非零速度”的逻辑
+                        if (speedToDisplay === "0.00KB/s") {
+                            if (lastDisplayedM3u8Speed[downloadId] && lastDisplayedM3u8Speed[downloadId] !== "0.00KB/s") {
+                                speedToDisplay = lastDisplayedM3u8Speed[downloadId]; // 使用上一个非零速度
+                            }
+                        } else {
+                            lastDisplayedM3u8Speed[downloadId] = speedToDisplay; // 更新上一个非零速度
+                        }
+
+
+                        if (progressBar) {
+                            progressBar.value = progress;
+                            console.log(`H5 UI: 为 ${downloadId} 设置 progressBar.value 为 ${progress}`);
+                        }
+                        if (progressText) {
+                            progressText.innerText = `${progress}% (${speedToDisplay || '...'})`;
+                            console.log(`H5 UI: 为 ${downloadId} 设置 progressText.innerText 为 ${progress}% (${speedToDisplay || '...'})`);
+                        }
+                    }
+                }
+            });
+
+                // 自动调用 downloadStart (在成功初始化后)
+                // console.log("initSDK: 自动调用 downloadStart()。"); await downloadStart(); // 调用 downloadStart 函数
+            } catch (error) {
+                console.error("H5: AppBridgeH5 初始化失败:", error); // Added H5 prefix
+                status.innerHTML = `
+                    <div>❌ SDK 初始化失败</div>
+                    <div>${error.msg || error.message || JSON.stringify(error)}</div>
+                `;
+                status.className = 'status error';
+            }
+        }
+
+
+        async function openEventTestPage() {
+            const el = document.getElementById('eventResult');
+            try {
+                const r = await AppBridge.nav.open({ url: 'packages/appbridgenewplus/assets/events_test.html', title: '事件测试' });
+                el.innerHTML = JSON.stringify(r, null, 2);
+                el.className = 'result success';
+            } catch (e) {
+                el.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className = 'result error';
+            }
+        }
+
+        // 1. 核心功能
+        async function checkInit() {
+            const result = document.getElementById('coreResult');
+            try {
+                const isReady = AppBridge.isReady ? AppBridge.isReady() : 'SDK已加载';
+                const readyResult = await AppBridge.core.ready();
+                result.innerHTML = `初始化状态: ${isReady}\nReady 结果: ${JSON.stringify(readyResult, null, 2)}`;
+                result.className = 'result success';
+            } catch (error) {
+                result.innerHTML = `错误: ${error.msg || error.message || JSON.stringify(error)}`;
+                result.className = 'result error';
+            }
+        }
+
+        async function getVersion() {
+            const result = document.getElementById('coreResult');
+            try {
+                const versionResult = await AppBridge.core.getVersion();
+                result.innerHTML = `版本信息:\n${JSON.stringify(versionResult, null, 2)}`;
+                result.className = 'result success';
+            } catch (error) {
+                result.innerHTML = `错误: ${error.msg || error.message || JSON.stringify(error)}`;
+                result.className = 'result error';
+            }
+        }
+
+        async function getCapabilities() {
+            const result = document.getElementById('coreResult');
+            try {
+                const capabilitiesResult = await AppBridge.core.getCapabilities();
+                result.innerHTML = `可用功能:\n${JSON.stringify(capabilitiesResult, null, 2)}`;
+                result.className = 'result success';
+            } catch (error) {
+                result.innerHTML = `错误: ${error.msg || error.message || JSON.stringify(error)}`;
+                result.className = 'result error';
+            }
+        }
+
+        async function getEnv() {
+            const result = document.getElementById('coreResult');
+            try {
+                const envResult = await (AppBridge.core?.getEnv ? AppBridge.core.getEnv() : Promise.resolve({ code: 0, data: {}, msg: 'mock' }));
+                result.innerHTML = `环境信息:\n${JSON.stringify(envResult, null, 2)}`;
+                result.className = 'result success';
+            } catch (error) {
+                result.innerHTML = `错误: ${error.msg || error.message || JSON.stringify(error)}`;
+                result.className = 'result error';
+            }
+        }
+
+        async function hasMethod() {
+            const result = document.getElementById('coreResult');
+            try {
+                const r = await (AppBridge.core?.has ? AppBridge.core.has('device.getInfos') : { code: 0, data: true }); // 测试device.getInfo/device.getInfos
+                result.innerHTML = `has('device.getInfo'): ${JSON.stringify(r, null, 2)}`;
+                result.className = 'result success';
+            } catch (error) {
+                result.innerHTML = `错误: ${error.msg || error.message || JSON.stringify(error)}`;
+                result.className = 'result error';
+            }
+        }
+
+        async function vpnOn() {
+            const result = document.getElementById('coreResult');
+            try {
+                const r = await (AppBridge.core?.setVpn ? AppBridge.core.setVpn({ on: true, config: { server: 'vpn.example.com', port: 443, protocol: 'IKEv2', username: 'user', password: '***' } }) : { code: 0, data: true });
+                result.innerHTML = `VPN 开启: ${JSON.stringify(r, null, 2)}`;
+                result.className = 'result success';
+            } catch (e) { result.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`; result.className = 'result error'; }
+        }
+
+        async function vpnOff() {
+            const result = document.getElementById('coreResult');
+            try {
+                const r = await (AppBridge.core?.setVpn ? AppBridge.core.setVpn({ on: false }) : { code: 0, data: true });
+                result.innerHTML = `VPN 关闭: ${JSON.stringify(r, null, 2)}`;
+                result.className = 'result success';
+            } catch (e) { result.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`; result.className = 'result error'; }
+        }
+
+        async function addShortcut() {
+            const result = document.getElementById('coreResult');
+            try {
+                const r = await (AppBridge.core?.addShortcuts ? AppBridge.core.addShortcuts({ title: 'Bridge Demo', url: 'https://google.com' }) : { code: 0, data: true });
+                result.innerHTML = `添加快捷方式: ${JSON.stringify(r, null, 2)}`;
+                result.className = 'result success';
+            } catch (e) { result.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`; result.className = 'result error'; }
+        }
+
+        async function switchAppIcon() {
+            const result = document.getElementById('coreResult');
+            try {
+                // 默认切换到 festival 样式，该 ID 在 iOS 和 Android 上均已配置支持
+                const r = await (AppBridge.core?.appIcon ? AppBridge.core.appIcon({ styleId: 'festival' }) : { code: 0, data: true });
+                result.innerHTML = `切换图标结果: ${JSON.stringify(r, null, 2)}`;
+                result.className = 'result success';
+            } catch (e) { result.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`; result.className = 'result error'; }
+        }
+
+        // 3. App 能力
+        async function appGetStatus() { const el=document.getElementById('appResult'); try{ const r=await (AppBridge.app?.getStatus?AppBridge.app.getStatus():{code:0,data:{}}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function appOpenSettings() { const el=document.getElementById('appResult'); try{ const r=await (AppBridge.app?.openSettings?AppBridge.app.openSettings('general'):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function appMinimize() { const el=document.getElementById('appResult'); try{ const r=await (AppBridge.app?.minimize?AppBridge.app.minimize():{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function appExit() { const el=document.getElementById('appResult'); try{ const r=await (AppBridge.app?.exit?AppBridge.app.exit():{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function appUpdateCheck() {
+            const el = document.getElementById('appResult');
+            try {
+                const r = await (AppBridge.app?.update?.check ? AppBridge.app.update.check() : {code:0,data:{hasUpdate:true}});
+                
+                if (r && r.data && r.data.userAction === 'later') {
+                    el.innerHTML = '用户在更新提示框中点击了“以后再说”。';
+                } else if (r && r.data && r.data.userAction === 'update') {
+                    el.innerHTML = '用户在更新提示框中点击了“立即更新”，已开始执行更新流程。';
+                } else {
+                    // 兼容旧的或其他情况
+                    el.innerHTML = JSON.stringify(r, null, 2);
+                }
+                el.className = 'result success';
+            } catch (e) {
+                el.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className = 'result error';
+            }
+        }
+        async function appUpdateApply() {
+            const el=document.getElementById('appResult');
+            try{
+                // 定义一个模拟的下载URL，因为我们跳过了 check() 步骤
+                const downloadUrl = 'https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk';
+                
+                console.log('H5: 正在直接调用 AppBridge.app.update.apply，URL:', downloadUrl);
+                
+                // 直接调用 apply 方法
+                const r = await (AppBridge.app?.update?.apply ? AppBridge.app.update.apply(downloadUrl) : {code:0,data:true});
+                
+                // 显示 apply 方法的直接结果
+                el.innerHTML = '已开始执行更新: ' + JSON.stringify(r, null, 2);
+                el.className = 'result success';
+
+            }catch(e){
+                el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+
+        // 4. 导航控制
+        async function navOpen(){
+            console.log('>>> JS navOpen() 在 ' + new Date().toISOString() + ' 被调用 <<<'); // 添加日志
+            const el=document.getElementById('navResult'); try{ const r=await (AppBridge.nav?.open?AppBridge.nav.open({ url:'packages/appbridgenewplus/assets/navigation_test.html', title:'导航控制'}):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function navClose(){ const el=document.getElementById('navResult'); try{ const r=await (AppBridge.nav?.close?AppBridge.nav.close({ steps:1 }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function navReplace(){ const el=document.getElementById('navResult'); try{ const r=await (AppBridge.nav?.replace?AppBridge.nav.replace({ url:'https://developer.chrome.com/?hl=zh-cn' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function navSetTitle(){ const el=document.getElementById('navResult'); try{ let titleToSet = ''; if (!isCustomTitleSet) { titleToSet = '设置标题'; } else { titleToSet = 'JS插件Demo'; } const r=await (AppBridge.nav?.setTitle?AppBridge.nav.setTitle({ title:titleToSet, subtitle:'副标题' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; isCustomTitleSet = !isCustomTitleSet; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function navSetBars(){ const el=document.getElementById('navResult'); try{ isNavBarsVisible = !isNavBarsVisible; const r=await (AppBridge.nav?.setBars?AppBridge.nav.setBars({ hidden:!isNavBarsVisible, color:'#ffffff', style:'dark' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 5. UI 功能
+        async function showToast() {
+            const result = document.getElementById('uiResult');
+            try { const toastResult = await AppBridge.ui.toast({ text: 'Hello AppBridgeH5! 🎉' }); result.innerHTML = `Toast 结果: ${JSON.stringify(toastResult, null, 2)}`; result.className = 'result success'; } catch (error) { result.innerHTML = `错误: ${error.msg || error.message || JSON.stringify(error)}`; result.className = 'result error'; }
+        }
+        async function showAlert() { const el=document.getElementById('uiResult'); try{ const r=await AppBridge.ui.alert({ title:'提示', message:'这是一个警告弹窗' }); el.innerHTML=`Alert 结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function showConfirm() { const el=document.getElementById('uiResult'); try{ const r=await AppBridge.ui.confirm({ title:'确认', message:'确定要执行此操作吗？' }); el.innerHTML=`Confirm 结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function showActionSheet() { const el=document.getElementById('uiResult'); try{ const r=await AppBridge.ui.actionSheet({ title:'选择操作', items:[{id:'option1',text:'选项 1'},{id:'option2',text:'选项 2'}]}); el.innerHTML=`ActionSheet 结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function showLoading() { const el=document.getElementById('uiResult'); try{ const r=await AppBridge.ui.loading({ visible:true, text:'加载中...' }); el.innerHTML=`Loading 结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; setTimeout(async()=>{ await AppBridge.ui.loading({ visible:false }); },3000); }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function doHaptics() { const el=document.getElementById('uiResult'); try{ const r=await (AppBridge.ui?.haptics?AppBridge.ui.haptics({ style:'medium' }):{code:0,data:true}); el.innerHTML=`Haptics 结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function getSafeArea() { const el=document.getElementById('uiResult'); try{ const r=await (AppBridge.ui?.safeArea?AppBridge.ui.safeArea():{code:0,data:{ top:0,bottom:0,left:0,right:0 }}); el.innerHTML=`SafeArea: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 6. 存储功能
+        async function setStorage() { const el=document.getElementById('storageResult'); try{ const r=await AppBridge.storage.set({ key:'demo_key', value:{ message:'Hello Storage!', timestamp:Date.now() }, ttlSec:3600 }); el.innerHTML=`设置存储结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function getStorage() { const el=document.getElementById('storageResult'); try{ const r=await AppBridge.storage.get({ key:'demo_key' }); el.innerHTML=`获取存储结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function removeStorage() { const el=document.getElementById('storageResult'); try{ const r=await AppBridge.storage.remove({ key:'demo_key' }); el.innerHTML=`删除存储结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function clearStorageApp() { const el=document.getElementById('storageResult'); try{ const r=await (AppBridge.storage?.clear?AppBridge.storage.clear({ scope:'app' }):{code:0,data:true}); el.innerHTML=`清空(app)结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function clearStorageWebview() { const el=document.getElementById('storageResult'); try{ const r=await (AppBridge.storage?.clear?AppBridge.storage.clear({ scope:'webview' }):{code:0,data:true}); el.innerHTML=`清空(webview)结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 7. 权限管理
+        async function checkPermission() {
+            const el = document.getElementById('permissionResult');
+            try {
+                const r = await AppBridge.permission.check({ name: 'camera' });
+                el.innerHTML = `相机权限状态: ${JSON.stringify(r.data, null, 2)}`;
+                el.className = 'result success';
+            } catch (e) {
+                el.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className = 'result error';
+            }
+        }
+        async function requestPermission() { const el=document.getElementById('permissionResult'); try{ const r=await AppBridge.permission.request({ name:'camera' });         el.innerHTML = `请求相机权限结果: ${JSON.stringify(r.data,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function ensurePermission() { const el=document.getElementById('permissionResult'); try{ const r=await (AppBridge.permission?.ensure?AppBridge.permission.ensure('camera', function(){ console.log('granted'); }):{code:0,data:true}); el.innerHTML=`ensure 结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 8. 设备信息
+        async function getDeviceIds() { const el=document.getElementById('deviceResult'); try{ const r=await AppBridge.device.getIds(); el.innerHTML=`设备ID:\n${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function getDeviceInfo() { const el=document.getElementById('deviceResult'); try{ const r=await AppBridge.device.getInfo(); el.innerHTML=`设备信息:\n${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function getBatteryInfo() { const el=document.getElementById('deviceResult'); try{ const r=await AppBridge.device.getBattery(); el.innerHTML=`电池信息:\n${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function getStorageInfo() { const el=document.getElementById('deviceResult'); try{ const r=await AppBridge.device.getStorageInfo(); el.innerHTML=`存储信息:\n${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function getMemoryInfo() { const el=document.getElementById('deviceResult'); try{ const r=await (AppBridge.device?.getMemoryInfo?AppBridge.device.getMemoryInfo():{code:0,data:{}}); el.innerHTML=`内存信息:\n${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function getCpuInfo() { const el=document.getElementById('deviceResult'); try{ const r=await (AppBridge.device?.getCpuInfo?AppBridge.device.getCpuInfo():{code:0,data:{}}); el.innerHTML=`CPU信息:\n${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 9. 分享 / 剪贴板
+        async function shareContent() { const el=document.getElementById('shareResult'); try{ const r=await AppBridge.share.open({ text:'分享标题', url:'https://google.com', image:'https://via.placeholder.com/300x200' }); el.innerHTML=`分享结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function copyLink() { const el=document.getElementById('shareResult'); try{ const r=await (AppBridge.share?.copyLink?AppBridge.share.copyLink({ url:location.href }):{code:0,data:true}); el.innerHTML=`复制链接结果: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function clipboardSet() { const el=document.getElementById('shareResult'); try{ let r; if (AppBridge.clipboard?.set) r=await AppBridge.clipboard.set({ text:'这是要复制的文本内容' }); else if (navigator.clipboard){ await navigator.clipboard.writeText('这是要复制的文本内容'); r={code:0,data:true}; } else r={code:-1,msg:'剪贴板不可用'}; el.innerHTML=`剪贴板写入: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function clipboardGet() { const el=document.getElementById('shareResult'); try{ let r; if (AppBridge.clipboard?.get) r=await AppBridge.clipboard.get(); else if (navigator.clipboard){ const t=await navigator.clipboard.readText(); r={code:0,data:{text:t}}; } else r={code:-1,msg:'剪贴板不可用'}; el.innerHTML=`剪贴板内容: ${JSON.stringify(r,null,2)}`; el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 10. 通知
+        async function checkNotificationPermission() {
+            const el = document.getElementById('notificationResult');
+            try {
+                const r = await AppBridge.notifications.check();
+                el.innerHTML = `通知权限状态: ${JSON.stringify(r.data, null, 2)}`;
+                el.className = 'result success';
+            } catch (e) {
+                el.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className = 'result error';
+            }
+        }
+
+        async function requestNotificationPermission() {
+            const el = document.getElementById('notificationResult');
+            try {
+                const r = await AppBridge.notifications.request();
+                el.innerHTML = `请求通知权限结果: ${JSON.stringify(r.data, null, 2)}`;
+                el.className = 'result success';
+            } catch (e) {
+                el.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className = 'result error';
+            }
+        }
+
+        async function showLocalNotification() {
+            const el = document.getElementById('notificationResult');
+            try {
+                // Ensure AppBridge.notifications.check() is called first
+                const permissionResult = await AppBridge.notifications.check(); // Correctly call notifications module's check
+                if (permissionResult.data === true) {
+                     // If permission is granted, show the notification
+                    const notificationTitle = '这是一个本地通知';
+                    const notificationBody = '这是通知的内容。';
+                    const showResult = await AppBridge.notifications.showLocal({
+                        id: Math.floor(Math.random() * 10000).toString(),
+                        title: notificationTitle,
+                        body: notificationBody,
+                        payload: {
+                            customData: '123',
+                            title: notificationTitle,
+                            body: notificationBody,
+                        }
+                    });
+                    el.innerHTML = `显示本地通知结果: ${JSON.stringify(showResult.data, null, 2)}`; // Display showResult.data
+                    el.className = 'result success';
+                } else {
+                    el.innerHTML = `通知权限未授予，请在系统设置中开启。`;
+                    el.className = 'result error';
+                    // The Flutter side will open app settings if permission is not granted (handled in NotificationsModule._request)
+                 }
+             }
+             catch (error) {
+                el.innerHTML = `显示通知时发生错误: ${error.msg || error.message}`;
+                el.className = 'result error';
+            }
+        }
+
+        window.addEventListener('notifications.click', (event) => {
+            console.log('直接在 window 上接收到 notifications.click 事件:', event.detail);
+            const data = event.detail;
+            const el = document.getElementById('notificationResult');
+            const payload = data.payload;
+            if (payload) {
+                el.innerHTML = `用户点了通知：内容: ${JSON.stringify(payload, null, 2)}`;
+                el.className = 'result success';
+            } else {
+                el.innerHTML = `用户点了通知，但没有获取到内容。`;
+                el.className = 'result warning';
+            }
+        });
+
+        // 通用事件监听器
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            if (data && data.type === 'bridge_event') {
+                if (data.event.startsWith('book.')) {
+                    window.AppBridgeH5.logNovelEvent(data.event, data.data);
+                } else if (data.event.startsWith('player.')) {
+                    // 所有 player.* 事件（包括弹幕事件）都记录到 videoEventsLog
+                    logEventToDiv('videoEventsLog', data.event, data.data);
+                } else if (data.event.startsWith('comics.')) {
+                    // 所有 comics.* 事件都记录到 comicEventsLog
+                    logEventToDiv('comicEventsLog', data.event, data.data);
+                } else if (data.event.startsWith('post.')) {
+                    // 所有 post.* 事件都记录到 postEventsLog
+                    logEventToDiv('postEventsLog', data.event, data.data);
+                } else if (data.event.startsWith('live.')) {
+                    // 所有 live.* 事件都记录到 liveEventsLog
+                    logEventToDiv('liveEventsLog', data.event, data.data);
+                }
+            }
+        });
+
+        // 11. 认证 / 支付
+        async function authGetToken(){ const el=document.getElementById('authResult'); try{ const r=await (AppBridge.auth?.getToken?AppBridge.auth.getToken():{code:0,data:{token:'mock'}}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function authRefreshToken(){ const el=document.getElementById('authResult'); try{ const r=await (AppBridge.auth?.refreshToken?AppBridge.auth.refreshToken():{code:0,data:{token:'mock2'}}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function paymentPay(){ const el=document.getElementById('authResult'); try{ const r=await (AppBridge.payment?.pay?AppBridge.payment.pay({ productId:'prod_001', payType:'wxpay' }):{code:0,data:{status:'success'}}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 12. 下载 / APK / 缓存
+        async function downloadStart(){
+            const el=document.getElementById('downloadResult');
+            try{
+                const url = 'https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk';
+                const originalFileName = url.substring(url.lastIndexOf('/') + 1); // Extract original filename
+                const uniqueFileName = `${Date.now()}_${originalFileName}`; // Append timestamp to make it unique
+                const uniqueId = `download-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`; // Generate unique ID
+                console.log(`downloadStart: Generated uniqueId: ${uniqueId}`);
+                const r = await (AppBridge.download?.start?AppBridge.download.start({ url: url, fileName: uniqueFileName, id: uniqueId }):{code:0,data:{id:uniqueId}});
+                if (r.code === 0 && r.data && r.data.id) {
+                    const downloadId = r.data.id;
+                    currentDownloadTaskId = downloadId; // Keep track of the last started download for status/pause/resume/cancel
+                    console.log(`downloadStart: Current download taskId set to: ${currentDownloadTaskId}`);
+
+                    // Create and append the new progress bar
+                    const container = document.getElementById('apk-downloads-container');
+                    const progressDiv = document.createElement('div');
+                    progressDiv.id = `download-progress-container-${downloadId}`;
+                    progressDiv.className = 'result'; // Reuse some styling
+                    progressDiv.innerHTML = `
+                        <div><strong>文件下载 (通过 download.start):</strong> ${uniqueFileName}</div>
+                        <progress id="download-progress-bar-${downloadId}" value="0" max="100" style="width: 100%;"></progress>
+                        <div id="download-progress-text-${downloadId}">0%</div>`;
+                    container.appendChild(progressDiv);
+                }
+                el.innerHTML=JSON.stringify(r,null,2);
+                el.className='result success';
+            }catch(e){
+                el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+        async function downloadStatus(){ const el=document.getElementById('downloadResult'); try{ if (!currentDownloadTaskId) { el.innerHTML=`错误: 请先开始下载任务`; el.className='result error'; return; } const r=await (AppBridge.download?.status?AppBridge.download.status({ id:currentDownloadTaskId }):{code:0,data:{status:'mock'}}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function downloadPause(){ const el=document.getElementById('downloadResult'); try{ if (!currentDownloadTaskId) { el.innerHTML=`错误: 请先开始下载任务`; el.className='result error'; return; } const r=await (AppBridge.download?.pause?AppBridge.download.pause({ id:currentDownloadTaskId }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function downloadResume(){
+            const el=document.getElementById('downloadResult');
+            try{
+                if (!currentDownloadTaskId) { el.innerHTML=`错误: 请先开始下载任务`; el.className='result error'; return; }
+                console.log(`downloadResume: Attempting to resume task with OLD currentDownloadTaskId: ${currentDownloadTaskId}`);
+                const oldDownloadTaskId = currentDownloadTaskId; // Store old ID
+
+                const r=await (AppBridge.download?.resume?AppBridge.download.resume({ id:oldDownloadTaskId }):{code:0,data:{id:oldDownloadTaskId}}); // Mock with current ID
+
+                if (r.code === 0 && r.data && r.data.id) {
+                    const newDownloadTaskId = r.data.id;
+                    console.log(`downloadResume: Flutter returned new Task ID: ${newDownloadTaskId}`);
+
+                    if (newDownloadTaskId !== oldDownloadTaskId) {
+                        // Use the helper function to find the old UI container correctly
+                        const { container: oldContainer, progressBar: oldProgressBar, progressText: oldProgressText } = getDownloadUIElements(oldDownloadTaskId);
+
+                        if (oldContainer) {
+                            oldContainer.id = oldContainer.id.replace(oldDownloadTaskId, newDownloadTaskId);
+                            if (oldProgressBar) oldProgressBar.id = oldProgressBar.id.replace(oldDownloadTaskId, newDownloadTaskId);
+                            if (oldProgressText) oldProgressText.id = oldProgressText.id.replace(oldDownloadTaskId, newDownloadTaskId);
+                            console.log(`downloadResume: Updated UI element IDs from ${oldDownloadTaskId} to ${newDownloadTaskId}`);
+                        } else {
+                            console.warn(`downloadResume: Could not find old UI container with ID containing: ${oldDownloadTaskId}`);
+                        }
+                    }
+                    currentDownloadTaskId = newDownloadTaskId; // Update H5's tracked ID
+                    console.log(`downloadResume: currentDownloadTaskId updated to: ${currentDownloadTaskId}`);
+                }
+                el.innerHTML=JSON.stringify(r,null,2);
+                el.className='result success';
+            }catch(e){
+                el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+        async function downloadCancel(){
+            const el=document.getElementById('downloadResult');
+            try{
+                if (!currentDownloadTaskId) { el.innerHTML=`错误: 请先开始下载任务`; el.className='result error'; return; }
+                console.log(`downloadCancel: Attempting to cancel task with currentDownloadTaskId: ${currentDownloadTaskId}`);
+                const r=await (AppBridge.download?.cancel?AppBridge.download.cancel({ id:currentDownloadTaskId }):{code:0,data:true});
+                el.innerHTML=JSON.stringify(r,null,2);
+                el.className='result success';
+            }catch(e){
+                el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+        async function downloadList(){ const el=document.getElementById('downloadResult'); try{ const r=await (AppBridge.download?.list?AppBridge.download.list():{code:0,data:[]}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function downloadM3u8ToMp4(){
+            const el=document.getElementById('downloadResult');
+            try{
+                // Check platform first
+                if (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad') || (navigator.platform.includes('Mac') && navigator.maxTouchPoints > 0)) { // Check for iOS and iPadOS/Mac with touch (for Catalyst)
+                    alert("M3U8下载功能目前仅安卓支持。");
+                    el.innerHTML = 'M3U8下载：iOS/iPadOS平台不支持此功能。';
+                    el.className = 'result error';
+                    return; // Stop further execution for iOS
+                }
+                const m3u8Url = prompt("请输入M3U8视频地址:", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8");
+                if (!m3u8Url) {
+                    el.innerHTML = '用户取消了输入。';
+                    el.className = 'result';
+                    return;
+                }
+
+                const downloadId = `m3u8-to-mp4-${Date.now()}`;
+
+                // Create and append the new progress bar
+                const container = document.getElementById('m3u8-downloads-container');
+                const progressDiv = document.createElement('div');
+                progressDiv.id = `m3u8-progress-container-${downloadId}`;
+                progressDiv.className = 'result'; // Reuse some styling
+                progressDiv.innerHTML = `
+                    <div><strong>M3U8 下载 (MP4):</strong> ${m3u8Url.substring(m3u8Url.lastIndexOf('/') + 1)}</div>
+                    <progress id="m3u8-progress-bar-${downloadId}" value="0" max="100" style="width: 100%;"></progress>
+                    <div id="m3u8-progress-text-${downloadId}">0% (0.00 KB/s)</div>
+                `;
+                container.appendChild(progressDiv);
+
+                logToH5Area('开始下载并转换为 MP4...');
+
+                // Initiate the download and conversion
+                AppBridge.download.m3u8ToMp4({ id: downloadId, url: m3u8Url });
+
+                // Assign the M3U8 URL to the Video.js player to enable "watch while downloading"
+                if (player) {
+                    player.src({ type: 'application/x-mpegURL', src: m3u8Url });
+                    player.play(); // Optionally start playback immediately
+                    logToH5Area(`M3U8 播放器已加载: ${m3u8Url}`);
+                }
+
+            } catch (e){
+                el.innerHTML=`下载m3u8错误信息: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+
+        async function downloadM3u8ForCache(){
+            const el=document.getElementById('downloadResult');
+            try{
+                const m3u8Url = prompt("请输入M3U8视频地址:", "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8");
+                if (!m3u8Url) {
+                    el.innerHTML = '用户取消了输入。';
+                    el.className = 'result';
+                    return;
+                }
+
+                if (player) {
+                    player.src({ type: 'application/x-mpegURL', src: m3u8Url });
+                }
+
+                const durationStr = prompt("请输入视频总时长（秒）:", "634");
+                const duration = parseInt(durationStr, 10) || 0;
+
+                const confirmDownload = confirm(`确定要缓存此M3U8视频吗？\n地址: ${m3u8Url}`);
+                if (!confirmDownload) {
+                    el.innerHTML = '用户取消了缓存。';
+                    el.className = 'result';
+                    return;
+                }
+
+                const downloadId = `m3u8-${Date.now()}`;
+
+                // Create and append the new progress bar
+                const container = document.getElementById('m3u8-downloads-container');
+                const progressDiv = document.createElement('div');
+                progressDiv.id = `m3u8-progress-container-${downloadId}`;
+                progressDiv.className = 'result'; // Reuse some styling
+                progressDiv.innerHTML = `
+                    <div><strong>M3U8 缓存:</strong> ${m3u8Url.substring(m3u8Url.lastIndexOf('/') + 1)}</div>
+                    <progress id="m3u8-progress-bar-${downloadId}" value="0" max="100" style="width: 100%;"></progress>
+                    <div id="m3u8-progress-text-${downloadId}">0%</div>
+                    <div id="m3u8-controls-${downloadId}" style="margin-top: 10px;">
+                        <button class="button" onclick="m3u8TogglePauseResume('${downloadId}')" id="m3u8-pause-resume-btn-${downloadId}">暂停</button>
+                        <button class="button" onclick="m3u8Cancel('${downloadId}')">取消</button>
+                    </div>
+                `;
+                container.appendChild(progressDiv);
+
+                el.innerHTML = '开始缓存 M3U8...';
+                el.className = 'result';
+
+                // Initiate the download, but don't await its final result here
+                AppBridge.download.m3u8({ id: downloadId, url: `${m3u8Url}?_t=${Date.now()}`, duration: duration });
+
+            } catch (e){
+                el.innerHTML=`缓存m3u8错误信息: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+        async function m3u8TogglePauseResume(downloadId) {
+            const el = document.getElementById('downloadResult'); // Main result display, not task-specific
+            const button = document.getElementById(`m3u8-pause-resume-btn-${downloadId}`);
+            const progressText = document.getElementById(`m3u8-progress-text-${downloadId}`);
+
+            if (!button || !progressText) {
+                console.error(`UI elements for downloadId ${downloadId} not found.`);
+                return;
+            }
+
+            const currentStatusResult = await AppBridge.download.m3u8Status({id: downloadId});
+            if (currentStatusResult.code !== 0 || !currentStatusResult.data) {
+                el.innerHTML = `获取M3U8任务状态失败: ${currentStatusResult.msg || JSON.stringify(currentStatusResult)}`;
+                el.className = 'result error';
+                return;
+            }
+
+            const currentStatus = currentStatusResult.data.status;
+            let actionResult;
+
+            if (currentStatus === 'downloading' || currentStatus === 'queued') {
+                actionResult = await AppBridge.download.m3u8Pause({id: downloadId});
+                if (actionResult.code === 0) {
+                    button.innerText = '恢复';
+                    progressText.innerText = `已暂停 (0.00 KB/s)`;
+                    progressText.style.color = 'orange';
+                    el.innerHTML = `M3U8任务 ${downloadId} 已暂停。`;
+                    el.className = 'result success';
+                } else {
+                    el.innerHTML = `暂停M3U8任务失败: ${actionResult.msg || JSON.stringify(actionResult)}`;
+                    el.className = 'result error';
+                }
+            } else if (currentStatus === 'paused' || currentStatus === 'stopped') {
+                actionResult = await AppBridge.download.m3u8Resume({id: downloadId});
+                if (actionResult.code === 0) {
+                    button.innerText = '暂停';
+                    progressText.innerText = `恢复中...`;
+                    progressText.style.color = ''; // Reset color
+                    el.innerHTML = `M3U8任务 ${downloadId} 已恢复。`;
+                    el.className = 'result success';
+                } else {
+                    el.innerHTML = `恢复M3U8任务失败: ${actionResult.msg || JSON.stringify(actionResult)}`;
+                    el.className = 'result error';
+                }
+            } else {
+                el.innerHTML = `M3U8任务 ${downloadId} 当前状态无法暂停/恢复: ${currentStatus}`;
+                el.className = 'result warning';
+            }
+        }
+
+        async function m3u8Cancel(downloadId) {
+            const el = document.getElementById('downloadResult');
+            const progressContainer = document.getElementById(`m3u8-progress-container-${downloadId}`);
+            
+            const confirmCancel = confirm(`确定要取消 M3U8 下载任务 ${downloadId} 吗？`);
+            if (!confirmCancel) {
+                el.innerHTML = '用户取消了操作。';
+                el.className = 'result';
+                return;
+            }
+
+            const actionResult = await AppBridge.download.m3u8Cancel({id: downloadId});
+            if (actionResult.code === 0) {
+                el.innerHTML = `M3U8任务 ${downloadId} 已取消。`;
+                el.className = 'result success';
+                if (progressContainer) {
+                    progressContainer.classList.add('error'); // Visually indicate cancellation
+                    setTimeout(() => progressContainer.remove(), 3000); // Remove after a delay
+                }
+            } else {
+                el.innerHTML = `取消M3U8任务失败: ${actionResult.msg || JSON.stringify(actionResult)}`;
+                el.className = 'result error';
+            }
+        }
+
+        async function downloadGetDefaultDir(){ const el=document.getElementById('downloadResult'); try{ const r=await (AppBridge.download?.getDefaultDir?AppBridge.download.getDefaultDir():{code:0,data:'/download'}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function downloadSetDefaultDir(){ const el=document.getElementById('downloadResult'); try{ const r=await (AppBridge.download?.setDefaultDir?AppBridge.download.setDefaultDir({ path:'/storage/emulated/0/Download' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function downloadGetFilePath(){ const el=document.getElementById('downloadResult'); try{ if (!currentDownloadTaskId) { el.innerHTML=`错误: 请先开始下载任务`; el.className='result error'; return; } const r=await (AppBridge.download?.getFilePath?AppBridge.download.getFilePath({ id:currentDownloadTaskId }):{code:0,data:'/storage/emulated/0/Download/file'}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        async function apkDownload(){
+            const el=document.getElementById('downloadResult');
+            try{
+                const url = 'https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk'; // Replace with a valid APK URL for testing
+                const downloadId = `apk-${Date.now()}`; // Generate unique ID for APK download
+                console.log(`apkDownload: Generated downloadId: ${downloadId}`);
+                const r = await (AppBridge.apk?.download?AppBridge.apk.download({ url: url, id: downloadId }):{code:0,data:{id:downloadId, path:'/mock/path/to/apk.apk'}});
+                if (r.code === 0 && r.data && r.data.id) {
+                    const receivedDownloadId = r.data.id; // Use the ID returned by the native call or mock
+                    lastDownloadedApkPath = r.data.path; // Store the path
+                    console.log(`apkDownload: Received downloadId from native/mock: ${receivedDownloadId}`);
+
+                    // Create and append the new progress bar
+                    const container = document.getElementById('apk-downloads-container');
+                    const progressDiv = document.createElement('div');
+                    progressDiv.id = `apk-progress-container-${receivedDownloadId}`;
+                    progressDiv.className = 'result'; // Reuse some styling
+                    progressDiv.innerHTML = `
+                        <div><strong>APK 下载:</strong> ${url.substring(url.lastIndexOf('/') + 1)}</div>
+                        <progress id="apk-progress-bar-${receivedDownloadId}" value="0" max="100" style="width: 100%;"></progress>
+                        <div id="apk-progress-text-${receivedDownloadId}">0%</div>
+                    `;
+                    container.appendChild(progressDiv);
+                }
+                el.innerHTML=JSON.stringify(r,null,2);
+                el.className='result success';
+            }catch(e){
+                el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+        async function apkInstall(){ const el=document.getElementById('downloadResult'); try{                 if (!lastDownloadedApkPath) {
+                    el.innerHTML=`错误: 请先下载APK文件`;
+                    el.className='result error';
+                    return;
+                }
+                console.log('apkInstall: Attempting to install APK from path:', lastDownloadedApkPath);
+                el.innerHTML = `尝试安装 APK: ${lastDownloadedApkPath}`; // Display the path before installation
+                el.className = 'result'; // Reset class for new message
+                const r=await (AppBridge.apk?.install?AppBridge.apk.install({ path:lastDownloadedApkPath }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function apkOpen(){ const el=document.getElementById('downloadResult'); try{ const r=await (AppBridge.apk?.open?AppBridge.apk.open({ packageName:'com.google.android.apps.maps' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function apkIsInstalled(){ const el=document.getElementById('downloadResult'); try{ const r=await (AppBridge.apk?.isInstalled?AppBridge.apk.isInstalled({ packageName:'com.google.android.apps.map' }):{code:0,data:false}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        async function cacheGetSize(){ const el=document.getElementById('downloadResult'); try{ const r=await (AppBridge.cache?.getSize?AppBridge.cache.getSize():{code:0,data:{size:0,unit:'bytes'}}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function cacheClear(){ const el=document.getElementById('downloadResult'); try{ const r=await (AppBridge.cache?.clear?AppBridge.cache.clear({ type:'all' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 14. AppStore / TestFlight
+        async function appStoreOpen(){ const el=document.getElementById('iosResult'); try{ const r=await (AppBridge.appstore?.open?AppBridge.appstore.open({ appId:'414478124' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function appStoreSearch(){ const el=document.getElementById('iosResult'); try{ const r=await (AppBridge.appstore?.search?AppBridge.appstore.search({ keyword:'WeChat' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function testFlightOpen(){ const el=document.getElementById('iosResult'); try{ const r=await (AppBridge.testflight?.open?AppBridge.testflight.open({ inviteUrl:'https://testflight.apple.com/join/xxxx' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        // 15. DeepLink
+        async function deeplinkOpen(){ const el=document.getElementById('deeplinkResult'); try{ const r=await (AppBridge.deeplink?.open?AppBridge.deeplink.open({ url:'https://www.google.com' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function deeplinkParse(){
+            const el=document.getElementById('deeplinkResult');
+            try{
+                // Prompt for a URL to parse, defaulting to the example
+                const urlToParse = prompt("请输入要解析的 DeepLink URL:", "myapp://some/path?param1=value1&param2=value2");
+
+                let r;
+                if (AppBridge.deeplink?.parse) {
+                    r = await AppBridge.deeplink.parse({ url: urlToParse });
+                } else {
+                    // Mock data if AppBridge.deeplink.parse is not available
+                    r = { code: 0, data: { originalUrl: urlToParse, scheme: 'myapp', host: 'some', path: '/path', query: 'param1=value1&param2=value2', params: { param1: 'value1', param2: 'value2' } } };
+                }
+                // Display the structured result
+                el.innerHTML = `解析结果:\n${JSON.stringify(r.data, null, 2)}`;
+                el.className = 'result success';
+            }catch(e){
+                el.innerHTML = `错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className = 'result error';
+            }
+        }
+
+        // 16. LiveActivity
+        async function liveStart(){ const el=document.getElementById('liveActivityResult'); try{ const r=await (AppBridge.liveActivity?.start?AppBridge.liveActivity.start({ id:'live_1', title:'进度', progress:0.1 }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function liveUpdate(){ const el=document.getElementById('liveActivityResult'); try{ const r=await (AppBridge.liveActivity?.update?AppBridge.liveActivity.update({ id:'live_1', title:'进度', progress:0.5 }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function liveStop(){ const el=document.getElementById('liveActivityResult'); try{ const r=await (AppBridge.liveActivity?.stop?AppBridge.liveActivity.stop({ id:'live_1' }):{code:0,data:true}); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+        async function openComic(){ const el=document.getElementById('comicResult'); try{ const r=await AppBridge.comics.open({ id:'comic_123', title:'演示漫画', url:'https://via.placeholder.com/800x1200?text=Comic+Page+1' }); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function openNovel(){ const el=document.getElementById('novelResult'); try{ const r=await AppBridge.novel.open({ id:'novel_456', title:'演示小说', url:'https://google.com' }); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function openVideo(){
+            const el=document.getElementById('videoResult');
+            try{
+                // 首先调用 AppBridge.video.open，该方法现在返回导航指令和视频信息
+                const r=await AppBridge.video.open({ id:'video_123', url:'https://cdn.theoplayer.com/video/big_buck_bunny/big_buck_bunny.m3u8', title:'视频播放' });
+                console.log("H5: 来自 AppBridge.video.open 的原始响应:", r); // <<-- 添加这行
+
+                console.log("H5: AppBridge.video.open 调用完成。Flutter 正在处理导航。");
+                el.innerHTML=`${JSON.stringify(r, null, 2)}`;
+                el.className='result success';
+            }catch(e){
+                el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`;
+                el.className='result error';
+            }
+        }
+        async function openPost(){ const el=document.getElementById('postResult'); try{ const r=await AppBridge.post.open({ id:'post_012', title:'演示帖子', url:'https://google.com' }); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function startLive(){ const el=document.getElementById('liveResult'); try{ const r=await AppBridge.live.start({ id:'live_stream_1', title:'演示直播' }); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function stopLive(){ const el=document.getElementById('liveResult'); try{ const r=await AppBridge.live.stop({ id:'live_stream_1' }); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function playLive(){ const el=document.getElementById('liveResult'); try{ const r=await AppBridge.live.play({ id:'live_stream_1' }); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+        async function pauseLive(){ const el=document.getElementById('liveResult'); try{ const r=await AppBridge.live.pause({ id:'live_stream_1' }); el.innerHTML=JSON.stringify(r,null,2); el.className='result success'; }catch(e){ el.innerHTML=`错误: ${e.msg || e.message || JSON.stringify(e)}`; el.className='result error'; } }
+
+</script>
+</body>
+</html>
