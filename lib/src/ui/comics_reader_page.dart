@@ -1,6 +1,7 @@
 /// 该文件实现了漫画阅读器页面，负责显示漫画内容。
 /// 它提供了翻页、收藏、主题切换、添加书签等功能，
 /// 并通过 AppBridge 机制向外部发送相应的事件通知。
+library;
 import 'package:flutter/material.dart';
 import '../../appbridgenew.dart';
 

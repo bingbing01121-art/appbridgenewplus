@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的认证相关功能，
 /// 例如获取当前用户的身份验证令牌 (token) 和刷新令牌。
 /// 它通过调用 `AppbridgenewPlatform.instance` 提供的方法来与原生平台进行通信。
+library;
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';

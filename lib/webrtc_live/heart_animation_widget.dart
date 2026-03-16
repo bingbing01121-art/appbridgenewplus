@@ -3,6 +3,7 @@
 /// 通过组合 Flutter 的动画（缩放、渐隐、滑动），
 /// 呈现一个从屏幕底部指定位置升起并逐渐消失的心形动画。
 /// 动画完成后通过回调通知父组件进行清理。
+library;
 import 'package:flutter/material.dart';
 
 /*

@@ -3,6 +3,7 @@
 /// 包括普通文件下载、M3U8 视频下载及转换为 MP4、下载任务管理（暂停、恢复、取消、查询状态和列表），
 /// 以及 APK 文件的下载、安装、打开和安装状态查询。
 /// 此外，它还负责缓存大小的获取和清理。
+library;
 import 'package:appbridgenewplus/appbridgenew.dart';
 import 'package:flutter/material.dart';
 

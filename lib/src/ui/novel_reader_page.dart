@@ -49,12 +49,12 @@ class NovelReaderPage extends StatefulWidget {
    * NovelReaderPage 构造函数
    */
   const NovelReaderPage({
-    Key? key,
+    super.key,
     this.novelId,
     this.novelUrl,
     this.novelTitle,
     required this.appBridge,
-  }) : super(key: key);
+  });
 
   @override
   // 创建状态
@@ -66,7 +66,7 @@ class NovelReaderPage extends StatefulWidget {
  */
 class _NovelReaderPageState extends State<NovelReaderPage> {
   // Flutter TTS 实例
-  FlutterTts _flutterTts = FlutterTts();
+  final FlutterTts _flutterTts = FlutterTts();
   // 是否正在朗读
   bool _isReadingAloud = false;
 

@@ -3,6 +3,7 @@
 /// 接收主播的音视频流和数据通道消息（如聊天、点赞、礼物）。
 /// 此外，它还提供了观众的昵称管理、房间列表显示、密码验证、
 /// 弹幕显示、聊天互动以及接收主播的踢人或禁言通知等功能。
+library;
 import 'dart:async';
 import 'gift_animation_widget.dart';
 import 'heart_animation_widget.dart';
@@ -88,7 +89,7 @@ class _ViewerPageState extends State<ViewerPage> {
   bool _showOverlay = true;
 
   // 聊天消息列表
-  List<Map<String, dynamic>> _chatMessages = [];
+  final List<Map<String, dynamic>> _chatMessages = [];
 
   // 是否正在尝试信令重连
   bool _isAttemptingSignalingReconnect = false;
@@ -112,7 +113,7 @@ class _ViewerPageState extends State<ViewerPage> {
   final FocusNode _chatInputFocusNode = FocusNode();
 
   // 日志列表
-  List<String> _logs = [];
+  final List<String> _logs = [];
 
   // 弹幕叠加层键
   final GlobalKey<DanmakuOverlayState> _danmakuKey =
@@ -884,7 +885,7 @@ class _ViewerPageState extends State<ViewerPage> {
           {'broadcasterId': _broadcasterId, 'roomId': _selectedRoomId});
       if (event.track.kind == 'video') {
         _remoteRenderer.srcObject = event.streams[0];
-        _log('✅ 远程视频流已分配给渲染器: ${event.streams[0]?.id}');
+        _log('✅ 远程视频流已分配给渲染器: ${event.streams[0].id}');
       }
     };
     _peerConnection?.onDataChannel = (channel) {
@@ -1531,7 +1532,7 @@ class _ViewerPageState extends State<ViewerPage> {
    * 构建聊天叠加层
    */
   Widget _buildChatOverlay() {
-    final double bottomPadding = 80;
+    const double bottomPadding = 80;
 
     return Positioned(
       bottom: bottomPadding,
@@ -1839,13 +1840,13 @@ class _ViewerPageState extends State<ViewerPage> {
                 Positioned.fill(
                   child: Container(
                     color: Colors.black.withOpacity(0.6),
-                    child: Center(
+                    child: const Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const CircularProgressIndicator(color: Colors.white),
-                          const SizedBox(height: 20),
-                          const Text(
+                          CircularProgressIndicator(color: Colors.white),
+                          SizedBox(height: 20),
+                          Text(
                             '主播网络不稳定，正在尝试重连...',
                             style: TextStyle(color: Colors.white, fontSize: 16.0),
                           ),
@@ -1858,22 +1859,22 @@ class _ViewerPageState extends State<ViewerPage> {
                 Positioned.fill(
                   child: Container(
                     color: Colors.black.withOpacity(0.8),
-                    child: Center(
+                    child: const Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.videocam_off,
+                          Icon(Icons.videocam_off,
                               color: Colors.white, size: 64),
-                          const SizedBox(height: 20),
-                          const Text(
+                          SizedBox(height: 20),
+                          Text(
                             '直播间已关闭',
                             style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 20.0,
                                 fontWeight: FontWeight.bold),
                           ),
-                          const SizedBox(height: 10),
-                          const Text(
+                          SizedBox(height: 10),
+                          Text(
                             '两秒后退出观众页面',
                             style: TextStyle(color: Colors.white70, fontSize: 14.0),
                           ),

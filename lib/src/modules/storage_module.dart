@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的持久化数据存储功能，
 /// 允许 H5 页面设置、获取、移除和清除存储在 `SharedPreferences` 中的数据。
 /// 支持为存储项设置过期时间 (TTL)。
+library;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'base_module.dart';

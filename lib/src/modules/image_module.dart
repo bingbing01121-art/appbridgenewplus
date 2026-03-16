@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的图像选择和拍照功能，
 /// 允许 H5 页面从设备的相册中选择图片，或通过相机拍摄新照片。
 /// 它利用 `image_picker` 插件实现这些功能，并处理相关的权限和错误。
+library;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
@@ -43,7 +44,7 @@ class ImageModule extends BaseModule {
    */
   Future<BridgeResponse> _pickImageFromGallery(Map<String, dynamic> params) async {
     try {
-      final ImageSource source = ImageSource.gallery;
+      const ImageSource source = ImageSource.gallery;
       final double? maxWidth = (params['maxWidth'] as num?)?.toDouble();
       final double? maxHeight = (params['maxHeight'] as num?)?.toDouble();
       final int? imageQuality = params['imageQuality'] as int?;
@@ -81,7 +82,7 @@ class ImageModule extends BaseModule {
    */
   Future<BridgeResponse> _takePhotoFromCamera(Map<String, dynamic> params) async {
     try {
-      final ImageSource source = ImageSource.camera;
+      const ImageSource source = ImageSource.camera;
       final double? maxWidth = (params['maxWidth'] as num?)?.toDouble();
       final double? maxHeight = (params['maxHeight'] as num?)?.toDouble();
       final int? imageQuality = params['imageQuality'] as int?;

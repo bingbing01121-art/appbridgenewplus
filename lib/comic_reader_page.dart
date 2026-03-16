@@ -12,7 +12,7 @@ class ComicReaderPage extends StatefulWidget {
   /*
    * ComicReaderPage 构造函数
    */
-  const ComicReaderPage({Key? key, required this.url}) : super(key: key);
+  const ComicReaderPage({super.key, required this.url});
 
   @override
   // 创建状态

@@ -3,6 +3,7 @@
 /// 管理和渲染所有弹幕的叠加层 Widget [DanmakuOverlay]，
 /// 以及单个弹幕从屏幕一侧滚动到另一侧的动画逻辑 [_DanmakuItem]。
 /// 弹幕通过泳道管理机制确保不重叠。
+library;
 import 'dart:math';
 import 'package:flutter/material.dart';
 

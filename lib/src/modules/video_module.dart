@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的视频播放功能，
 /// 包括打开视频播放器、播放、暂停、快进/快退、停止、设置音量和设置播放速率。
 /// 它通过 `AppbridgenewPlatform.instance` 调用原生平台方法来实现这些功能。
+library;
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';

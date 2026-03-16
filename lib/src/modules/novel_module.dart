@@ -3,6 +3,7 @@
 /// 主要用于打开小说阅读器页面，并处理相关的操作请求，
 /// 如翻页、设置字体大小、设置主题、添加和删除书签等。
 /// 这些操作在 Flutter 侧通常会委托给 `NovelReaderPage` 进行处理。
+library;
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';

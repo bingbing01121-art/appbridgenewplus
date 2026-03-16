@@ -1,11 +1,9 @@
-import 'dart:convert';
 import 'package:appbridgenewplus/appbridgenew.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 /*
  * AppBridgeWebView 是一个封装了 WebView 的 Flutter 小部件，
@@ -143,7 +141,7 @@ class _AppBridgeWebViewState extends State<AppBridgeWebView> {
     try {
       _appBridgeJs = await rootBundle.loadString('packages/appbridgenewplus/assets/app_bridge.js');
   
-    } catch (e, stack) {
+    } catch (e) {
   
     }
   }

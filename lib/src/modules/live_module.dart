@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的直播相关功能，
 /// 包括开始/停止/播放/暂停直播流、设置静音、发送聊天消息和发送礼物。
 /// 它还处理直播角色的选择（主播或观众）以及必要的摄像头、麦克风和蓝牙权限检查。
+library;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'base_module.dart';

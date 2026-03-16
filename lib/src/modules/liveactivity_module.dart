@@ -3,6 +3,7 @@
 /// 包括开始、更新和停止实时活动。
 /// 由于 Live Activity 是 iOS 平台特有的功能 (iOS 16.1+)，
 /// 该模块在非 iOS 平台上会返回错误。
+library;
 import 'package:flutter/material.dart';
 import '../models/bridge_response.dart';
 import 'base_module.dart';

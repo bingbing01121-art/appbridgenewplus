@@ -4,6 +4,7 @@
 /// 获取所有可用功能列表 (getCapabilities)、VPN 设置，
 /// 以及处理桌面快捷方式和应用图标切换。
 /// 它也负责监听应用的生命周期状态。
+library;
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -20,9 +21,9 @@ import '../models/version_info.dart';
 import 'base_module.dart';
 
 // 添加快捷方式回调
-typedef Future<BridgeResponse> OnAddShortcutCallback(String title, String url);
+typedef OnAddShortcutCallback = Future<BridgeResponse> Function(String title, String url);
 // 设置应用图标回调
-typedef Future<BridgeResponse> OnAppIconCallback(String styleId);
+typedef OnAppIconCallback = Future<BridgeResponse> Function(String styleId);
 
 /*
  * Core模块实现

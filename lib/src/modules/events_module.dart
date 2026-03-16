@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的事件订阅、触发和取消订阅功能。
 /// 它允许 H5 页面监听原生应用发出的事件，同时也可以向原生应用触发自定义事件，
 /// 从而实现双向的事件通信机制。
+library;
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:webview_flutter/webview_flutter.dart';

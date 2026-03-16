@@ -3,12 +3,12 @@
 /// 允许 H5 页面检查应用是否具有特定权限、请求用户授予权限，
 /// 或确保权限已被授予，如果未授予，则引导用户打开应用设置。
 /// 它利用 `permission_handler` 插件实现这些功能。
+library;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';
-import '../../appbridgenew.dart';
 
 // 事件发送器类型定义
 typedef EventEmitter = Future<void> Function(String event, dynamic payload);
@@ -69,7 +69,7 @@ class PermissionModule extends BaseModule {
       final permission = _getPermission(name);
       final status = await permission.status;
       return BridgeResponse.success(status.isGranted);
-    } catch (e, stack) {
+    } catch (e) {
       return BridgeResponse.error(-1, e.toString());
     }
   }
@@ -98,7 +98,7 @@ class PermissionModule extends BaseModule {
         openAppSettings();
       }
       return BridgeResponse.success(status.isGranted);
-    } catch (e, stack) {
+    } catch (e) {
       return BridgeResponse.error(-1, e.toString());
     }
   }
@@ -151,7 +151,7 @@ class PermissionModule extends BaseModule {
             } else {
               return BridgeResponse.success({'path': null, 'cancelled': true});
             }
-          } catch (e, stack) {
+          } catch (e) {
             return BridgeResponse.error(-1, '选择图片出错: $e');
           }
         } else {
@@ -164,7 +164,7 @@ class PermissionModule extends BaseModule {
         }
         return BridgeResponse.success(status.isGranted);
       }
-    } catch (e, stack) {
+    } catch (e) {
       return BridgeResponse.error(-1, e.toString());
     }
   }

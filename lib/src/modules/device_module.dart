@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的设备相关功能，
 /// 允许 H5 获取设备的唯一标识、详细的设备信息（如型号、系统版本、屏幕参数）、
 /// 电池状态、存储使用情况、内存信息和 CPU 信息等。
+library;
 import 'package:appbridgenewplus/appbridgenew_platform_interface.dart';
 import 'base_module.dart';
 

@@ -15,6 +15,7 @@
 /// - DeepLink 处理。
 /// - Live Activity 管理。
 /// - 视频、小说、漫画、帖子和直播模块的功能实现。
+library;
 import 'package:appbridgenewplus/src/ui/video_player_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
@@ -230,7 +231,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
   Future<bool?> isVpnEnabled() async {
     try {
       return await methodChannel.invokeMethod<bool>('isVpnEnabled');
-    } on PlatformException catch (e) {
+    } on PlatformException {
       return false;
     }
   }
@@ -239,7 +240,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
   Future<bool?> isNetworkRestricted() async {
     try {
       return await methodChannel.invokeMethod<bool>('isNetworkRestricted');
-    } on PlatformException catch (e) {
+    } on PlatformException {
       return false;
     }
   }
@@ -441,7 +442,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
         builder: (context) {
           return Scaffold(
             appBar: AppBar(
-              title: Text('Replaced Page'),
+              title: const Text('Replaced Page'),
             ),
             body: Center(
               child: Text('Replaced with URL: $url'),
@@ -547,20 +548,20 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
               if (title != null)
                 ListTile(
                   title: Text(title,
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ...items.map((item) {
                 return ListTile(
-                  leading: item['icon'] != null ? Icon(Icons.star) :
+                  leading: item['icon'] != null ? const Icon(Icons.star) :
                   null,
                   title: Text(item['text'] as String),
                   onTap: () {
                     Navigator.of(context).pop(item['id'] as String);
                   },
                 );
-              }).toList(),
+              }),
               ListTile(
-                title: Text('取消'),
+                title: const Text('取消'),
                 onTap: () {
                   Navigator.of(context).pop();
                 },
@@ -929,11 +930,11 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
       shareContent = shareContent.isEmpty
           ? url
           :
-          shareContent + '\n' + url;
+          '$shareContent\n$url';
     }
 
     if (image != null && image.startsWith('http')) {
-      shareContent = shareContent.isEmpty ? image : shareContent + '\n' + image;
+      shareContent = shareContent.isEmpty ? image : '$shareContent\n$image';
       await Share.share(shareContent);
     } else if (image != null) {
       try {
@@ -1014,7 +1015,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     );
     return {
       'id': taskId,
-      'path': actualSavedDir != null && fileName != null
+      'path': fileName != null
           ? '$actualSavedDir/$fileName'
           :
           null
@@ -1049,7 +1050,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
         'status':
             task.status.toString().split('.').last,
         'speed': speed ?? '0KB/s',
-        'path': task.savedDir + '/' + task.filename!,
+        'path': '${task.savedDir}/${task.filename!}',
       };
     }
     return {};
@@ -1069,7 +1070,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
                   'id': task.taskId,
                   'progress': task.progress,
                   'status': task.status.toString().split('.').last,
-                  'path': task.savedDir + '/' + task.filename!,
+                  'path': '${task.savedDir}/${task.filename!}',
                 })
             .toList() ??
         [];
@@ -1228,7 +1229,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
         query: 'SELECT * FROM task WHERE task_id="$id"');
     if (tasks != null && tasks.isNotEmpty) {
       final task = tasks.first;
-      return task.savedDir + '/' + task.filename!;
+      return '${task.savedDir}/${task.filename!}';
     }
     return null;
   }
@@ -1238,7 +1239,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     if (io.Platform.isAndroid) {
       return (await getExternalStorageDirectory())?.path;
     } else if (io.Platform.isIOS) {
-      return (await getApplicationDocumentsDirectory())?.path;
+      return (await getApplicationDocumentsDirectory()).path;
     }
     return null;
   }
@@ -1309,10 +1310,10 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
   Future<Map<String, dynamic>> cacheGetSize() async {
     String? cacheDirPath;
     if (io.Platform.isAndroid) {
-      cacheDirPath = (await getTemporaryDirectory())?.path;
+      cacheDirPath = (await getTemporaryDirectory()).path;
     } else if (io.Platform.isIOS) {
       cacheDirPath =
-          (await getTemporaryDirectory())?.path;
+          (await getTemporaryDirectory()).path;
     }
 
     if (cacheDirPath == null) {
@@ -1395,7 +1396,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
   @override
   Future<bool?> openContent(String module, String id, String url,
       {String? title}) async {
-    return await methodChannel.invokeMethod<bool>('${module}.open', {
+    return await methodChannel.invokeMethod<bool>('$module.open', {
       'id': id,
       'url': url,
       'title': title,

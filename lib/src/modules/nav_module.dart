@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的导航控制功能，
 /// 允许 H5 页面打开新的原生或 Web 页面、关闭当前页面、替换当前页面、
 /// 设置导航栏标题以及控制导航栏的显示和样式。
+library;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/bridge_response.dart';

@@ -3,6 +3,7 @@
 /// 例如显示一个飞行的火箭图标和赠送文本。
 /// 它使用 Flutter 的动画系统实现复杂的组合动画效果（移动、渐隐、缩放），
 /// 并在动画完成后通过回调通知父组件进行清理。
+library;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 

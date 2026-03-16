@@ -3,10 +3,10 @@
 /// 发送和接收 WebRTC SDP Offer/Answer 以及 ICE Candidate。
 /// 此外，它还提供了直播前的房间管理（创建房间、设置密码）、直播中的控制（切换摄像头、麦克风静音）、
 /// 观众管理（禁言、踢人）以及聊天和礼物动画等丰富的交互功能。
+library;
 import 'dart:async';
 import 'dart:math';
 import 'package:appbridgenewplus/webrtc_live/danmaku_view.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -78,14 +78,14 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
   // 摄像头是否开启
   bool _isCameraOn = true;
   // 可用摄像头列表
-  List<MediaDeviceInfo> _cameras = [];
+  final List<MediaDeviceInfo> _cameras = [];
   // 是否显示弹幕
   bool _showDanmaku = true;
 
   // 信令服务器 URL
   final String _signalingServerUrl = WebRTCConfig.signalingServerUrl;
   // 日志列表
-  List<String> _logs = [];
+  final List<String> _logs = [];
   // 弹幕叠加层键
   final GlobalKey<DanmakuOverlayState> _danmakuKey =
       GlobalKey<DanmakuOverlayState>();
@@ -194,9 +194,9 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
    */
   Future<void> _preWarmServer() async {
     try {
-      final String httpUrl = _signalingServerUrl
+      final String httpUrl = '${_signalingServerUrl
           .replaceFirst('wss://', 'https://')
-          .replaceFirst('ws://', 'http://') + '/ping';
+          .replaceFirst('ws://', 'http://')}/ping';
       _log('🔥 正在预热服务器以唤醒冷启动: $httpUrl');
       // 发起一个简单的 GET 请求，不需要等待结果
       import_http
@@ -744,13 +744,13 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
           content: '${payload['text']}',
           sender: viewer.username,
         ));
-        _viewers.values.forEach((otherViewer) {
+        for (var otherViewer in _viewers.values) {
           if (otherViewer.id != viewer.id &&
               otherViewer.dc != null &&
               otherViewer.dc!.state == RTCDataChannelState.RTCDataChannelOpen) {
             otherViewer.dc!.send(RTCDataChannelMessage(broadcastMessage));
           }
-        });
+        }
         break;
       case 'live.like':
         _log('👍 收到点赞来自: ${viewer.username}');
@@ -773,13 +773,13 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
         ));
         _showGiftAnimation(
             viewer.username, '点赞 👍');
-        _viewers.values.forEach((otherViewer) {
+        for (var otherViewer in _viewers.values) {
           if (otherViewer.id != viewer.id &&
               otherViewer.dc != null &&
               otherViewer.dc!.state == RTCDataChannelState.RTCDataChannelOpen) {
             otherViewer.dc!.send(RTCDataChannelMessage(broadcastMessage));
           }
-        });
+        }
         break;
       case 'live.gift.send':
         _log('🎁 收到礼物 [${payload['giftId']}] 来自: ${viewer.username}');
@@ -806,13 +806,13 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
         ));
         _showGiftAnimation(
             viewer.username, '火箭 🚀');
-        _viewers.values.forEach((otherViewer) {
+        for (var otherViewer in _viewers.values) {
           if (otherViewer.id != viewer.id &&
               otherViewer.dc != null &&
               otherViewer.dc!.state == RTCDataChannelState.RTCDataChannelOpen) {
             otherViewer.dc!.send(RTCDataChannelMessage(broadcastMessage));
           }
-        });
+        }
         break;
     }
   }
@@ -836,7 +836,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
     };
     final pc = await createPeerConnection(configuration, {});
     viewer.pc = pc;
-    _log('✅ PeerConnection for viewer ${username} created.');
+    _log('✅ PeerConnection for viewer $username created.');
 
     pc.onConnectionState = (state) {
       _log('🔄 与观众 "$username" 的连接状态: $state');
@@ -872,7 +872,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
     final dcInit = RTCDataChannelInit();
     final dc = await pc.createDataChannel('chat', dcInit);
     viewer.dc = dc;
-    _log('💬 DataChannel for viewer ${username} created.');
+    _log('💬 DataChannel for viewer $username created.');
 
     dc.onDataChannelState = (state) {
       _log('💬 与观众 "$username" 的数据通道状态: $state');
@@ -1214,7 +1214,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
    * 踢出用户
    */
   void _kickUser(String viewerId) {
-    _log('👢 正在请求服务器将观众 ${viewerId} 踢出...');
+    _log('👢 正在请求服务器将观众 $viewerId 踢出...');
     _sendMessage({
       'type': 'kick-user',
       'payload': {'targetId': viewerId}
@@ -1278,12 +1278,12 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
       'payload': {'user': '主播', 'text': text}
     };
     final messageString = jsonEncode(message);
-    _viewers.values.forEach((viewer) {
+    for (var viewer in _viewers.values) {
       if (viewer.dc != null &&
           viewer.dc!.state == RTCDataChannelState.RTCDataChannelOpen) {
         viewer.dc!.send(RTCDataChannelMessage(messageString));
       }
-    });
+    }
     if (mounted) {
       setState(() {
         _chatMessages.add({
@@ -1418,7 +1418,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
               // 1. 底层：视频渲染
               RTCVideoView(
                 _localRenderer,
-                key: ValueKey('vid_${_localStream?.id}_${_isStreaming}'),
+                key: ValueKey('vid_${_localStream?.id}_$_isStreaming'),
                 mirror: false, // 暂时禁用镜像，排查兼容性
                 objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
               ),

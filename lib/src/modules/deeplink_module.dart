@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的 DeepLink 相关功能，
 /// 允许 H5 页面打开或解析 DeepLink。
 /// 它通过 `AppbridgenewPlatform.instance` 调用原生平台方法来实现这些功能。
+library;
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

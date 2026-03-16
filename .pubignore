@@ -1,0 +1,35 @@
+# Pub.dev ignore file
+# See https://dart.dev/tools/pub/publishing#filtering-files
+
+# Binary files and large assets in example
+example/android/app/libs/
+example/ios/Runner/FestivalIcon.png
+example/release_device_logs.txt
+example/logcat_output.txt
+
+# Documentation and source control
+.idea/
+.vscode/
+.DS_Store
+*.bak
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Redundant documentation (already handled or too large)
+AppBridgeH5接口.md
+浏览器插件接入文档.md
+浏览器插件接入文档.pdf
+generate_version.sh
+
+# Build artifacts
+build/
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# Redundant plugin sources (now used via pubspec)
+plugins/

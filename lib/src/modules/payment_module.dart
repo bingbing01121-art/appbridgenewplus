@@ -2,6 +2,7 @@
 /// 此模块提供了 H5 页面与原生应用交互的支付功能，
 /// 允许 H5 页面发起支付请求，并处理支付类型和产品 ID。
 /// 它通过调用 `AppbridgenewPlatform.instance` 提供的方法来与原生平台进行通信。
+library;
 import 'base_module.dart';
 import '../models/bridge_response.dart';
 import '../../appbridgenew_platform_interface.dart';

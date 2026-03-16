@@ -3,6 +3,7 @@
 /// 包括显示 Toast 消息、Alert 弹窗、Confirm 弹窗、ActionSheet 底部弹窗、
 /// 加载指示器，以及触发触觉反馈和获取安全区域信息。
 /// 它封装了 Flutter 原生 UI 组件的调用。
+library;
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -231,7 +232,7 @@ class UIModule extends BaseModule {
                     title: Text(item['text'].toString()),
                     onTap: () => Navigator.of(sheetContext).pop(item['id'].toString()),
                   );
-                }).toList(),
+                }),
                 ListTile(
                   title: const Text('取消'),
                   onTap: () => Navigator.of(sheetContext).pop(),

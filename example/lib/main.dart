@@ -396,12 +396,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               builder: (dialogContext) {
                 return AlertDialog(
                   title: const Text('发现新版本'),
-                  content: Column(
+                  content: const Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('版本: $version'),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10),
                       Text(releaseNotes),
                     ],
                   ),
@@ -505,8 +505,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       },
       // 处理导航打开事件，根据 URL 跳转到不同的页面或功能。
       onNavOpen: (url) {
-        if (url != null &&
-            url.isNotEmpty &&
+        if (url.isNotEmpty &&
             _appbridgenewPlugin.mainContext != null &&
             _appbridgenewPlugin.mainContext!.mounted) {
           // 处理视频播放请求
@@ -828,7 +827,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             _currentDownloadTaskId = returnedTaskId;
           });
         }
-        final bool? initiationSuccess = _currentDownloadTaskId != null;
+        final bool initiationSuccess = _currentDownloadTaskId != null;
 
         bool isDialogDismissedByCancel = false;
 
@@ -879,9 +878,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                               (_currentDownloadTaskId ??
                                   localGeneratedDownloadId)) {
                             progressSubscription?.cancel();
-                            if (!downloadCompleter.isCompleted)
+                            if (!downloadCompleter.isCompleted) {
                               downloadCompleter.complete(
                                   {'success': true, 'filePath': data['path']});
+                            }
                           }
                         });
                         _appbridgenewPlugin.on('download.failed', (eventData) {
@@ -1130,10 +1130,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
    */
   Future<void> _preWarmSignalingServer() async {
     try {
-      final String signalingServerUrl = WebRTCConfig.signalingServerUrl;
-      final String httpUrl = signalingServerUrl
+      const String signalingServerUrl = WebRTCConfig.signalingServerUrl;
+      final String httpUrl = '${signalingServerUrl
           .replaceFirst('wss://', 'https://')
-          .replaceFirst('ws://', 'http://') + '/ping';
+          .replaceFirst('ws://', 'http://')}/ping';
       debugPrint('🔥 程序启动：正在预热信令服务器以唤醒冷启动: $httpUrl');
       // 发起一个简单的 GET 请求，无需等待结果
       http

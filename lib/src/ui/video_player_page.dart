@@ -2,6 +2,7 @@
 /// 它提供了视频播放、进度控制、音量/亮度调节、全屏切换、画中画模式、
 /// 弹幕显示、收藏、M3U8 视频缓存管理、视频质量切换以及字幕选择等丰富功能。
 /// 页面通过 `Appbridgenew` 实例与 H5 或原生应用进行事件交互。
+library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -138,7 +139,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
   // 收藏状态
   bool _isFavorite = false;
   // 弹幕
-  List<DanmakuComment> _comments = [];
+  final List<DanmakuComment> _comments = [];
   // 弹幕计数器
   int _commentCounter = 0;
 
@@ -312,11 +313,12 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
   Future<void> _loadLogViewerHtml() async {
     final html = await DefaultAssetBundle.of(context)
         .loadString('packages/appbridgenewplus/assets/video_log_viewer.html');
-    if (mounted)
+    if (mounted) {
       setState(() {
         _logViewerHtml = html;
         _logWebViewController.loadHtmlString(_logViewerHtml!);
       });
+    }
   }
 
   /*
@@ -355,8 +357,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
           VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
       await _videoPlayerController.initialize();
       _setupListenersAndPlay();
-      if (!_playerInitializedCompleter.isCompleted)
+      if (!_playerInitializedCompleter.isCompleted) {
         _playerInitializedCompleter.complete();
+      }
 
       final videoHashId = sha1.convert(utf8.encode(widget.videoUrl)).toString();
       AppbridgenewPlatform.instance.downloadM3u8(
@@ -365,8 +368,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
         duration: _videoPlayerController.value.duration.inSeconds,
       );
     } catch (e) {
-      if (!_playerInitializedCompleter.isCompleted)
+      if (!_playerInitializedCompleter.isCompleted) {
         _playerInitializedCompleter.completeError(e);
+      }
     }
   }
 
@@ -463,8 +467,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
   @override
   void dispose() {
     _emit('player.stop');
-    if (_playerInitializedCompleter.isCompleted)
+    if (_playerInitializedCompleter.isCompleted) {
       _videoPlayerController.dispose();
+    }
     _commentTimer?.cancel();
     _progressUpdateTimer?.cancel();
     _adjustIndicatorHideTimer?.cancel();
@@ -489,8 +494,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
    */
   void _onHorizontalDragStart(DragStartDetails details) {
     if (_isDraggingScrubBar || _isScrubbing) return;
-    if (details.globalPosition.dy > (MediaQuery.of(context).size.height - 120))
+    if (details.globalPosition.dy > (MediaQuery.of(context).size.height - 120)) {
       return;
+    }
 
     _controlsHideTimer?.cancel();
     _horizontalDragStart = details.globalPosition;
@@ -523,9 +529,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
       final newVolume =
           (_initialVolume - deltaY / screenHeight).clamp(0.0, 1.0);
       _videoPlayerController.setVolume(newVolume);
-      if (oldVol > 0 && newVolume == 0)
+      if (oldVol > 0 && newVolume == 0) {
         _emit('player.muted', {'volume': 0.0});
-      else if (oldVol == 0 && newVolume > 0)
+      } else if (oldVol == 0 && newVolume > 0)
         _emit('player.unmuted', {'volume': newVolume});
       setState(() {
         _currentVolume = newVolume;
@@ -545,9 +551,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
     final int seekSeconds =
         (deltaX / MediaQuery.of(context).size.width * 60).toInt();
     Duration newPos = _initialSeekPosition + Duration(seconds: seekSeconds);
-    if (newPos < Duration.zero)
+    if (newPos < Duration.zero) {
       newPos = Duration.zero;
-    else if (newPos > _videoPlayerController.value.duration)
+    } else if (newPos > _videoPlayerController.value.duration)
       newPos = _videoPlayerController.value.duration;
     _dragSeekPosition = newPos;
     setState(() {
@@ -745,7 +751,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
    * 显示字幕选择弹窗
    */
   void _showSubtitleSheet() {
-    final String defaultVtt =
+    const String defaultVtt =
         "https://artplayer.org/assets/sample/subtitle.vtt";
     showModalBottomSheet(
         context: context,
@@ -846,7 +852,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
                             const SizedBox(height: 8),
                             Text(
                                 _adjustType == 'seek'
-                                    ? '${_formatDuration(_dragSeekPosition)}'
+                                    ? _formatDuration(_dragSeekPosition)
                                     : '${(_videoPlayerController.value.volume * 100).toInt()}%',
                                 style: const TextStyle(
                                     color: Colors.white, fontSize: 14))
@@ -872,7 +878,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
                           bottom: 0,
                           left: 0,
                           right: 0,
-                          child: Container(
+                          child: SizedBox(
                               height: 2,
                               child: LinearProgressIndicator(
                                   value: _videoPlayerController
@@ -895,7 +901,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
                             comment: comment,
                             onComplete: (id) => setState(() =>
                                 _comments.removeWhere((c) => c.id == id))))
-                        .toList(),
+                        ,
                   ],
                 ),
               ));
@@ -907,9 +913,10 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
       },
     );
 
-    if (shouldBeFullscreen || _isPiPMode)
+    if (shouldBeFullscreen || _isPiPMode) {
       return Scaffold(
           backgroundColor: Colors.black, body: Center(child: videoPlayerArea));
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -933,8 +940,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
    * 构建缩略图图片
    */
   Widget _buildThumbnailImage(VttThumbnail thumb) {
-    if (thumb.rect == null)
+    if (thumb.rect == null) {
       return Image.network(thumb.imageUrl, fit: BoxFit.cover);
+    }
     return ClipRect(
         child: OverflowBox(
             alignment: Alignment.topLeft,
@@ -1034,9 +1042,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
                         icon: const Icon(Icons.more_vert,
                             color: Colors.white, size: 20),
                         onSelected: (val) {
-                          if (val == 'speed')
+                          if (val == 'speed') {
                             _showPlaybackSpeedSheet();
-                          else if (val == 'quality')
+                          } else if (val == 'quality')
                             _showQualitySheet();
                           else if (val == 'subtitle') _showSubtitleSheet();
                         },
@@ -1091,10 +1099,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
   void _startControlsHideTimer() {
     _controlsHideTimer?.cancel();
     _controlsHideTimer = Timer(const Duration(seconds: 3), () {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _controlsVisible = false;
         });
+      }
     });
   }
 }
@@ -1172,8 +1181,7 @@ class DanmakuWidget extends StatefulWidget {
    * DanmakuWidget 构造函数
    */
   const DanmakuWidget(
-      {Key? key, required this.comment, required this.onComplete})
-      : super(key: key);
+      {super.key, required this.comment, required this.onComplete});
 
   @override
   // 创建状态

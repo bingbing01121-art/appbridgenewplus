@@ -2,6 +2,7 @@
 /// 该文件定义了 AppBridge 类的单例模式，负责管理所有模块（如核心、事件、应用、导航、UI、存储等），
 /// 并处理 Flutter 侧与 H5 页面以及原生功能之间的通信、事件分发和方法路由。
 /// 它是整个 AppBridge 体系的入口点和调度中心。
+library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
@@ -385,8 +386,7 @@ class Appbridgenew {
               break;
             case 'cancel':
               await download?.handleMethod('cancel', {'id': id});
-              break;
-              ;
+              break; {}
             default:
           }
           break;
@@ -1034,7 +1034,7 @@ class Appbridgenew {
             final result = await controller.runJavaScriptReturningResult(
                 "typeof window.AppBridgeH5 !== 'undefined' && typeof window.AppBridgeH5.processBufferedNovelEvents === 'function'");
             final isFunctionDefined =
-                result?.toString();
+                result.toString();
 
             if (isFunctionDefined == 'true') {
               await controller.runJavaScript(jsCode);

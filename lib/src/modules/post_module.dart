@@ -2,7 +2,7 @@
 /// 此模块提供了 H5 页面与帖子阅读器交互的功能，
 /// 主要用于打开帖子阅读器页面，并处理相关的操作请求。
 /// 这些操作在 Flutter 侧会委托给 `PostReaderPage` 进行处理。
-import 'package:appbridgenewplus/appbridgenew_platform_interface.dart';
+library;
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';

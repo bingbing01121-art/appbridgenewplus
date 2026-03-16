@@ -2,8 +2,8 @@
 /// 此模块提供了 H5 页面与原生应用交互的应用管理功能，
 /// 例如获取应用状态、打开系统设置、退出应用、最小化应用，
 /// 以及进行应用更新检查和应用更新操作。
+library;
 import 'dart:async';
-import 'dart:io' as io;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'base_module.dart';

@@ -156,13 +156,13 @@ class _PostReaderPageState extends State<PostReaderPage> {
    */
   void _addComment() {
     final commentId = 'comment_${DateTime.now().millisecondsSinceEpoch}';
-    final commentText = '这是一条来自 Flutter 帖子的模拟评论。';
+    const commentText = '这是一条来自 Flutter 帖子的模拟评论。';
     Appbridgenew().emitEvent(
       'post.comment.add',
       {'id': widget.postId, 'commentId': commentId, 'commentText': commentText},
     );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('已添加模拟评论')),
+      const SnackBar(content: Text('已添加模拟评论')),
     );
   }
 
