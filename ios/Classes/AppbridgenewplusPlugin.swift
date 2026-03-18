@@ -1,7 +1,7 @@
 //
-//  AppbridgenewPlugin.swift
+//  AppbridgenewplusPlugin.swift
 //  appbridgenewplus
-//  此文件是 Appbridgenew Flutter 插件的 iOS 主实现。
+//  此文件是 Appbridgenewplus Flutter 插件的 iOS 主实现。
 //  它负责处理来自 Flutter 的方法调用，并桥接到原生的 iOS 功能。
 //  包含事件发送、下载管理、环境信息获取、UI 操作、存储、权限、设备信息、分享、通知、认证支付以及多媒体内容处理等模块。
 //
@@ -72,7 +72,7 @@ class DownloadManager: NSObject, URLSessionDownloadDelegate {
 
     override private init() {
         super.init()
-        let config = URLSessionConfiguration.background(withIdentifier: "com.example.appbridgenew.backgroundDownload")
+        let config = URLSessionConfiguration.background(withIdentifier: "com.example.appbridgenewplus.backgroundDownload")
         urlSession = URLSession(configuration: config, delegate: self, delegateQueue: nil)
     }
 
@@ -212,7 +212,7 @@ class DownloadManager: NSObject, URLSessionDownloadDelegate {
             task.progress = 100
             tasks[id] = task
             // 通知 Flutter 下载完成
-            // AppbridgenewPlugin.sendEvent(event: "download.completed", payload: ["id": id, "path": task.filePath!])
+            // AppbridgenewplusPlugin.sendEvent(event: "download.completed", payload: ["id": id, "path": task.filePath!])
             print("ID 为 \(id) 的下载已完成, 路径: \(task.filePath ?? "未知")")
         } catch {
             print("移动 ID 为 \(id) 的下载文件时出错: \(error.localizedDescription)") // 使用 error.localizedDescription
@@ -231,7 +231,7 @@ class DownloadManager: NSObject, URLSessionDownloadDelegate {
             task.progress = progress
             tasks[id] = task
             // 通知 Flutter 下载进度
-            // AppbridgenewPlugin.sendEvent(event: "download.progress", payload: ["id": id, "progress": progress, "totalBytesWritten": totalBytesWritten, "totalBytesExpectedToWrite": totalBytesExpectedToWrite])
+            // AppbridgenewplusPlugin.sendEvent(event: "download.progress", payload: ["id": id, "progress": progress, "totalBytesWritten": totalBytesWritten, "totalBytesExpectedToWrite": totalBytesExpectedToWrite])
             print("下载 ID: \(id), 进度: \(progress)%")
         }
 
@@ -261,7 +261,7 @@ class DownloadManager: NSObject, URLSessionDownloadDelegate {
             if let resumeData = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
                 downloadTask.resumeData = resumeData
             }
-            // AppbridgenewPlugin.sendEvent(event: "download.failed", payload: ["id": id, "error": error.localizedDescription]) // 通知 Flutter 下载失败
+            // AppbridgenewplusPlugin.sendEvent(event: "download.failed", payload: ["id": id, "error": error.localizedDescription]) // 通知 Flutter 下载失败
             print("下载 ID: \(id) 失败，错误: \(error.localizedDescription)")
         } else if downloadTask.status != "completed" { // 如果没有错误但未完成（例如，明确取消）
             downloadTask.status = "failed" // 或者，如果明确取消，则为 'cancelled'
@@ -274,7 +274,7 @@ class DownloadManager: NSObject, URLSessionDownloadDelegate {
     }
 }
 
-public class AppbridgenewPlugin: NSObject, FlutterPlugin {
+public class AppbridgenewplusPlugin: NSObject, FlutterPlugin {
     // 静态通道，允许从原生 iOS 代码的任何位置发送事件
     static var channel: FlutterMethodChannel? 
 
@@ -362,9 +362,9 @@ public class AppbridgenewPlugin: NSObject, FlutterPlugin {
         ]
 
     public static func register(with registrar: FlutterPluginRegistrar) {
-        let instanceChannel = FlutterMethodChannel(name: "com.example.appbridgenew/app", binaryMessenger: registrar.messenger()) // 已更新的 MethodChannel 名称
-        AppbridgenewPlugin.channel = instanceChannel // 存储通道实例
-        let instance = AppbridgenewPlugin()
+        let instanceChannel = FlutterMethodChannel(name: "com.example.appbridgenewplus/app", binaryMessenger: registrar.messenger()) // 已更新的 MethodChannel 名称
+        AppbridgenewplusPlugin.channel = instanceChannel // 存储通道实例
+        let instance = AppbridgenewplusPlugin()
         registrar.addMethodCallDelegate(instance, channel: instanceChannel)
         // Enable battery monitoring as soon as the plugin is registered
         UIDevice.current.isBatteryMonitoringEnabled = true // 插件注册后立即启用电池监控 // 插件注册后立即启用电池监控
@@ -373,7 +373,7 @@ public class AppbridgenewPlugin: NSObject, FlutterPlugin {
     // 辅助方法，用于向 Flutter 发送事件
     static func sendEvent(eventName: String, payload: [String: Any]) {
         DispatchQueue.main.async {
-            AppbridgenewPlugin.channel?.invokeMethod("emitEvent", arguments: ["eventName": eventName, "payload": payload])
+            AppbridgenewplusPlugin.channel?.invokeMethod("emitEvent", arguments: ["eventName": eventName, "payload": payload])
         }
     }
 
@@ -576,7 +576,7 @@ public class AppbridgenewPlugin: NSObject, FlutterPlugin {
     case "video.open":
         handleOpenContent(call: call, result: result)
     case "novel.open":
-        if let channel = AppbridgenewPlugin.channel {
+        if let channel = AppbridgenewplusPlugin.channel {
             channel.invokeMethod("openNovelPage", arguments: call.arguments)
             result(["status": "已转发至 Flutter", "id": (call.arguments as? [String: Any])?["id"]])
         } else {
@@ -974,7 +974,7 @@ public class AppbridgenewPlugin: NSObject, FlutterPlugin {
 
                         let payload: [String: Any] = ["id": id, "status": "downloading", "progress": clampedProgress, "speed": formattedSpeed, "size": formattedSize, "processed_time": Int(currentTimeSeconds)]
                         DispatchQueue.main.async {
-                            AppbridgenewPlugin.channel?.invokeMethod("onM3u8DownloadProgress", arguments: payload)
+                            AppbridgenewplusPlugin.channel?.invokeMethod("onM3u8DownloadProgress", arguments: payload)
                         }
                     } catch {
                         print("创建正则表达式时出错: \(error)")
@@ -1027,7 +1027,7 @@ public class AppbridgenewPlugin: NSObject, FlutterPlugin {
                 let finalSizeInMb = Double(finalCachedSizeBytes) / (1024.0 * 1024.0)
             
                 DispatchQueue.main.async {
-                    AppbridgenewPlugin.sendEvent(eventName: "onM3u8DownloadProgress", payload: [
+                    AppbridgenewplusPlugin.sendEvent(eventName: "onM3u8DownloadProgress", payload: [
                         "id": id,
                         "status": statusString,
                         "progress": finalProgress,
@@ -1110,7 +1110,7 @@ public class AppbridgenewPlugin: NSObject, FlutterPlugin {
             "videoPath": videoPath
         ]
         DispatchQueue.main.async {
-            AppbridgenewPlugin.channel?.invokeMethod("onM3u8ThumbnailsGenerated", arguments: payload)
+            AppbridgenewplusPlugin.channel?.invokeMethod("onM3u8ThumbnailsGenerated", arguments: payload)
         }
     }
 

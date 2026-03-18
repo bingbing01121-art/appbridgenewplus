@@ -46,7 +46,7 @@ class NovelReaderViewController: UIViewController {
         navigationItem.leftBarButtonItem = UIBarButtonItem(title: "返回", style: .plain, target: self, action: #selector(closeTapped))
         
         // 发送 book.ready 事件
-        AppbridgenewPlugin.sendEvent(eventName: "book.ready", payload: ["id": novelId ?? ""])
+        AppbridgenewplusPlugin.sendEvent(eventName: "book.ready", payload: ["id": novelId ?? ""])
     }
 
     @objc private func closeTapped() {
@@ -197,39 +197,39 @@ class NovelReaderViewController: UIViewController {
         // 更新标题以提供视觉反馈
         self.toggleFavButton.setTitle(self.isFavorite ? "已收藏" : "收藏", for: .normal)
         
-        AppbridgenewPlugin.sendEvent(eventName: eventName, payload: ["id": self.novelId ?? "", "isFavorite": self.isFavorite])
+        AppbridgenewplusPlugin.sendEvent(eventName: eventName, payload: ["id": self.novelId ?? "", "isFavorite": self.isFavorite])
     }
 
     @objc private func nextPageButtonTapped() {
         self.currentPage += 1
         self.showToast(message: "页面已更改为 \(self.currentPage)")
-        AppbridgenewPlugin.sendEvent(eventName: "book.page.change", payload: ["id": self.novelId ?? "", "chapter": self.currentChapter, "page": self.currentPage])
+        AppbridgenewplusPlugin.sendEvent(eventName: "book.page.change", payload: ["id": self.novelId ?? "", "chapter": self.currentChapter, "page": self.currentPage])
     }
 
     @objc private func changeFontButtonTapped() {
         self.currentFontSize += 2
         if self.currentFontSize > 24 { self.currentFontSize = 14 } // 字体大小循环
         self.showToast(message: "字体大小已更改为 \(self.currentFontSize)")
-        AppbridgenewPlugin.sendEvent(eventName: "book.font.change", payload: ["id": self.novelId ?? "", "size": self.currentFontSize])
+        AppbridgenewplusPlugin.sendEvent(eventName: "book.font.change", payload: ["id": self.novelId ?? "", "size": self.currentFontSize])
     }
 
     @objc private func changeThemeButtonTapped() {
         self.currentTheme = self.currentTheme == "light" ? "dark" : "light"
         self.showToast(message: "主题已更改为 \(self.currentTheme)")
-        AppbridgenewPlugin.sendEvent(eventName: "book.theme.change", payload: ["id": self.novelId ?? "", "theme": self.currentTheme])
+        AppbridgenewplusPlugin.sendEvent(eventName: "book.theme.change", payload: ["id": self.novelId ?? "", "theme": self.currentTheme])
         self.view.backgroundColor = (self.currentTheme == "light") ? .white : .darkGray // 视觉反馈
     }
 
     @objc private func addBookmarkButtonTapped() {
         let bookmarkId = "bookmark_\(Date().timeIntervalSince1970)"
         self.showToast(message: "书签已添加在第 \(self.currentPage) 页")
-        AppbridgenewPlugin.sendEvent(eventName: "book.bookmark.add", payload: ["id": self.novelId ?? "", "bookmarkId": bookmarkId, "page": self.currentPage])
+        AppbridgenewplusPlugin.sendEvent(eventName: "book.bookmark.add", payload: ["id": self.novelId ?? "", "bookmarkId": bookmarkId, "page": self.currentPage])
     }
     
     @objc private func updateProgressButtonTapped() {
         let progress = (self.currentPage * 100) / 500 // 假设总共 500 页用于模拟
         self.showToast(message: "进度已更新: \(progress)%")
-        AppbridgenewPlugin.sendEvent(eventName: "book.progress.update", payload: ["id": self.novelId ?? "", "progress": progress])
+        AppbridgenewplusPlugin.sendEvent(eventName: "book.progress.update", payload: ["id": self.novelId ?? "", "progress": progress])
     }
 
     @objc private func ttsToggleButtonTapped() {
@@ -237,12 +237,12 @@ class NovelReaderViewController: UIViewController {
         let eventName = self.isTtsOn ? "book.tts.start" : "book.tts.stop"
         let message = self.isTtsOn ? "TTS 已启动" : "TTS 已停止"
         self.showToast(message: message)
-        AppbridgenewPlugin.sendEvent(eventName: eventName, payload: ["id": self.novelId ?? ""])
+        AppbridgenewplusPlugin.sendEvent(eventName: eventName, payload: ["id": self.novelId ?? ""])
     }
 
     @objc private func simulateErrorButtonTapped() {
         self.showToast(message: "模拟资源错误")
-        AppbridgenewPlugin.sendEvent(eventName: "book.error", payload: ["id": self.novelId ?? "", "code": "404", "message": "未找到章节内容"])
+        AppbridgenewplusPlugin.sendEvent(eventName: "book.error", payload: ["id": self.novelId ?? "", "code": "404", "message": "未找到章节内容"])
     }
     
     // 简单的 iOS 模拟 Toast 消息

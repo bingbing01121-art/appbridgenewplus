@@ -46,7 +46,7 @@ import 'appbridgenewplus_platform_interface.dart';
 class MethodChannelAppbridgenew extends AppbridgenewPlatform {
   // 用于与原生平台交互的方法通道。
   @visibleForTesting
-  final methodChannel = const MethodChannel('com.example.appbridgenew/app');
+  final methodChannel = const MethodChannel('com.example.appbridgenewplus/app');
 
   // 存储待处理的APK安装
   final Map<String, Completer<bool?>> _pendingApkInstalls = {};

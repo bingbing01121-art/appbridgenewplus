@@ -1,4 +1,4 @@
-package com.example.appbridgenew
+package com.example.appbridgenewplus
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -22,7 +22,7 @@ class AppDownloadReceiver : BroadcastReceiver() {
                     val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
                     val status = cursor.getInt(statusIndex)
 
-                    val dartId = AppbridgenewPlugin.downloadIdMap[downloadId]
+                    val dartId = AppbridgenewplusPlugin.downloadIdMap[downloadId]
                     if (dartId != null) {
                         val message: Map<String, Any?> // Explicitly define type to allow nulls
                         when (status) {
@@ -68,11 +68,11 @@ class AppDownloadReceiver : BroadcastReceiver() {
                             }
                         }
                         // Send completion/failure status back to Dart
-                        AppbridgenewPlugin.staticChannel?.invokeMethod("onDownloadUpdate", message)
+                        AppbridgenewplusPlugin.staticChannel?.invokeMethod("onDownloadUpdate", message)
 
                         // Remove from active polling list when download is complete or failed
                         if (status == DownloadManager.STATUS_SUCCESSFUL || status == DownloadManager.STATUS_FAILED) {
-                            AppbridgenewPlugin.activePollingDownloads.remove(downloadId)
+                            AppbridgenewplusPlugin.activePollingDownloads.remove(downloadId)
                             Log.d("AppDownloadReceiver", "Download $dartId finished, removed from polling list.")
                         }
                     }

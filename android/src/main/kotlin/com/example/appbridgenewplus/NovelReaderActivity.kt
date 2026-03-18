@@ -1,4 +1,4 @@
-package com.example.appbridgenew
+package com.example.appbridgenewplus
 import android.annotation.TargetApi
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
@@ -22,8 +22,8 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.example.appbridgenew.AppbridgenewPlugin
-import com.example.appbridgenew.R
+import com.example.appbridgenewplus.AppbridgenewplusPlugin
+import com.example.appbridgenewplus.R
 import io.flutter.Log
 import io.flutter.plugin.common.MethodChannel
 import java.io.BufferedReader
@@ -69,7 +69,7 @@ class NovelReaderActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_novel_reader)
 
-        channel = AppbridgenewPlugin.staticChannel
+        channel = AppbridgenewplusPlugin.staticChannel
 
         // Get data from intent
         novelId = intent.getStringExtra("NOVEL_ID")
@@ -179,7 +179,7 @@ class NovelReaderActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == android.R.id.home) {
-            AppbridgenewPlugin.staticChannel?.invokeMethod("novelReaderDismissed", null)
+            AppbridgenewplusPlugin.staticChannel?.invokeMethod("novelReaderDismissed", null)
             finish()
             return true
         }
@@ -434,7 +434,7 @@ class NovelReaderActivity : AppCompatActivity() {
     private fun sendEventToFlutter(flutterMethodName: String, arguments: Map<String, Any?>) {
         Log.d("NovelReaderActivity", "Sending event to Flutter -> Flutter Method: $flutterMethodName, Payload: $arguments")
         runOnUiThread {
-            AppbridgenewPlugin.staticChannel?.invokeMethod(
+            AppbridgenewplusPlugin.staticChannel?.invokeMethod(
                 flutterMethodName,
                 arguments
             )
@@ -443,7 +443,7 @@ class NovelReaderActivity : AppCompatActivity() {
 
     override fun onBackPressed() {
         super.onBackPressed()
-        AppbridgenewPlugin.staticChannel?.invokeMethod("novelReaderDismissed", null)
+        AppbridgenewplusPlugin.staticChannel?.invokeMethod("novelReaderDismissed", null)
     }
 
     override fun onDestroy() {

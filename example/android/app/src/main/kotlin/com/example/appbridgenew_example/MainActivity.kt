@@ -1,4 +1,4 @@
-package com.example.appbridgenew_example
+package com.example.appbridgenewplus_example
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,10 +8,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.net.Uri // Import Uri
 import android.content.res.Configuration // New import for Configuration
-import com.example.appbridgenew.AppbridgenewPlugin // New import for AppbridgenewPlugin
+import com.example.appbridgenewplus.AppbridgenewplusPlugin // New import for AppbridgenewplusPlugin
 
 class MainActivity: FlutterActivity() {
-    private val CHANNEL = "com.example.appbridgenew_example/shortcut_channel"
+    private val CHANNEL = "com.example.appbridgenewplus_example/shortcut_channel"
     private lateinit var channel: MethodChannel
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -67,10 +67,10 @@ class MainActivity: FlutterActivity() {
                 override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
                     super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
                     Log.d("MainActivity", "onPictureInPictureModeChanged. isInPictureInPictureMode: $isInPictureInPictureMode")
-                    if (AppbridgenewPlugin.staticChannel == null) {
-                        Log.e("MainActivity", "AppbridgenewPlugin.staticChannel is null. Cannot send PiP event to Flutter.")
+                    if (AppbridgenewplusPlugin.staticChannel == null) {
+                        Log.e("MainActivity", "AppbridgenewplusPlugin.staticChannel is null. Cannot send PiP event to Flutter.")
                     } else {
-                        AppbridgenewPlugin.staticChannel?.invokeMethod(
+                        AppbridgenewplusPlugin.staticChannel?.invokeMethod(
                             "onPiPModeChanged", // A new, more general method name for PiP events
                             mapOf("isInPictureInPictureMode" to isInPictureInPictureMode)
                         )

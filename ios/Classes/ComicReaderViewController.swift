@@ -37,7 +37,7 @@ class ComicReaderViewController: UIViewController {
         self.title = comicTitle ?? "漫画阅读器"
         
         // 发送 comics.ready 事件
-        AppbridgenewPlugin.sendEvent(eventName: "comics.ready", payload: ["id": comicId ?? ""])
+        AppbridgenewplusPlugin.sendEvent(eventName: "comics.ready", payload: ["id": comicId ?? ""])
     }
 
     private func setupUI() {
@@ -158,31 +158,31 @@ class ComicReaderViewController: UIViewController {
         let eventName = self.isFavorite ? "comics.fav.add" : "comics.fav.remove"
         let message = self.isFavorite ? "已添加收藏" : "已移除收藏"
         self.showToast(message: message)
-        AppbridgenewPlugin.sendEvent(eventName: eventName, payload: ["id": self.comicId ?? "", "isFavorite": self.isFavorite])
+        AppbridgenewplusPlugin.sendEvent(eventName: eventName, payload: ["id": self.comicId ?? "", "isFavorite": self.isFavorite])
     }
 
     @objc private func nextPageButtonTapped() {
         self.currentPage += 1
         self.showToast(message: "页面已更改为 \(self.currentPage)")
-        AppbridgenewPlugin.sendEvent(eventName: "comics.page.change", payload: ["id": self.comicId ?? "", "page": self.currentPage])
+        AppbridgenewplusPlugin.sendEvent(eventName: "comics.page.change", payload: ["id": self.comicId ?? "", "page": self.currentPage])
     }
 
     @objc private func changeThemeButtonTapped() {
         self.currentTheme = self.currentTheme == "light" ? "dark" : "light"
         self.showToast(message: "主题已更改为 \(self.currentTheme)")
-        AppbridgenewPlugin.sendEvent(eventName: "comics.theme.change", payload: ["id": self.comicId ?? "", "theme": self.currentTheme])
+        AppbridgenewplusPlugin.sendEvent(eventName: "comics.theme.change", payload: ["id": self.comicId ?? "", "theme": self.currentTheme])
         self.view.backgroundColor = (self.currentTheme == "light") ? .white : .darkGray // Visual feedback
     }
 
     @objc private func addBookmarkButtonTapped() {
         let bookmarkId = "comic_bookmark_\(Date().timeIntervalSince1970)"
         self.showToast(message: "书签已添加在第 \(self.currentPage) 页")
-        AppbridgenewPlugin.sendEvent(eventName: "comics.bookmark.add", payload: ["id": self.comicId ?? "", "bookmarkId": bookmarkId, "page": self.currentPage])
+        AppbridgenewplusPlugin.sendEvent(eventName: "comics.bookmark.add", payload: ["id": self.comicId ?? "", "bookmarkId": bookmarkId, "page": self.currentPage])
     }
 
     @objc private func simulateErrorButtonTapped() {
         self.showToast(message: "模拟资源错误")
-        AppbridgenewPlugin.sendEvent(eventName: "comics.error", payload: ["id": self.comicId ?? "", "code": "404", "message": "未找到漫画内容"])
+        AppbridgenewplusPlugin.sendEvent(eventName: "comics.error", payload: ["id": self.comicId ?? "", "code": "404", "message": "未找到漫画内容"])
     }
     
     // 简单的 iOS 模拟 Toast 消息

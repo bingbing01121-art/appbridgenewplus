@@ -1,4 +1,4 @@
-package com.example.appbridgenew
+package com.example.appbridgenewplus
 
 import android.app.Notification
 import androidx.media3.common.util.UnstableApi
@@ -11,7 +11,7 @@ import androidx.media3.exoplayer.scheduler.Scheduler
 class VideoDownloadService : DownloadService(
     1, // FOREGROUND_NOTIFICATION_ID
     DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL,
-    "com.example.appbridgenew.DOWNLOAD_CHANNEL",
+    "com.example.appbridgenewplus.DOWNLOAD_CHANNEL",
     R.string.download_channel_name, // Now using our newly defined resource
     0
 ) {
@@ -27,7 +27,7 @@ class VideoDownloadService : DownloadService(
         downloads: MutableList<Download>,
         notMetRequirements: Int
     ): Notification {
-        val channelId = "com.example.appbridgenew.DOWNLOAD_CHANNEL"
+        val channelId = "com.example.appbridgenewplus.DOWNLOAD_CHANNEL"
         
         val builder = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             Notification.Builder(this, channelId)

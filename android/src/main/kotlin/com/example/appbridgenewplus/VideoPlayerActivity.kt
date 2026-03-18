@@ -1,4 +1,4 @@
-package com.example.appbridgenew
+package com.example.appbridgenewplus
 import android.animation.Animator
 import android.animation.ObjectAnimator
 import android.graphics.Color
@@ -57,14 +57,14 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerView.FullscreenButtonClic
             return
         }
 
-        val player = AppbridgenewPlugin.getVideoPlayer(videoId!!)
+        val player = AppbridgenewplusPlugin.getVideoPlayer(videoId!!)
         if (player == null) {
             finish()
             return
         }
         
         playerView.player = player
-        AppbridgenewPlugin.activeVideoPlayerActivity = this
+        AppbridgenewplusPlugin.activeVideoPlayerActivity = this
     }
 
     override fun onFullscreenButtonClick(isFullScreen: Boolean) {
@@ -100,7 +100,7 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerView.FullscreenButtonClic
         this.isCurrentlyInPiP = isInPictureInPictureMode
         
         // 发送事件给 Flutter
-        AppbridgenewPlugin.staticChannel?.invokeMethod(
+        AppbridgenewplusPlugin.staticChannel?.invokeMethod(
             "onPiPModeChanged",
             mapOf("isInPictureInPictureMode" to isInPictureInPictureMode)
         )
@@ -136,10 +136,10 @@ class VideoPlayerActivity : AppCompatActivity(), PlayerView.FullscreenButtonClic
     override fun onDestroy() {
         super.onDestroy()
         if (videoId != null) {
-            AppbridgenewPlugin.releaseVideoPlayer(videoId!!)
+            AppbridgenewplusPlugin.releaseVideoPlayer(videoId!!)
         }
-        if (AppbridgenewPlugin.activeVideoPlayerActivity == this) {
-            AppbridgenewPlugin.activeVideoPlayerActivity = null
+        if (AppbridgenewplusPlugin.activeVideoPlayerActivity == this) {
+            AppbridgenewplusPlugin.activeVideoPlayerActivity = null
         }
     }
 }

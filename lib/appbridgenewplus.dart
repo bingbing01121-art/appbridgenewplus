@@ -148,7 +148,7 @@ class Appbridgenew {
    * Appbridgenew 类的内部构造函数
    */
   Appbridgenew._internal() {
-    _appMethodChannel = const MethodChannel('com.example.appbridgenew/app');
+    _appMethodChannel = const MethodChannel('com.example.appbridgenewplus/app');
     AppbridgenewPlatform.instance.navigatorKey = GlobalKey<NavigatorState>();
 
     _appMethodChannel?.setMethodCallHandler((MethodCall call) async {

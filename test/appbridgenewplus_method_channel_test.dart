@@ -5,7 +5,8 @@ import 'package:appbridgenewplus/appbridgenewplus_method_channel.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const MethodChannel channel = MethodChannel('com.example.appbridgenew/app');
+  const MethodChannel channel =
+      MethodChannel('com.example.appbridgenewplus/app');
   const MethodChannel notificationsChannel =
       MethodChannel('dexterous.com/flutter/local_notifications');
 

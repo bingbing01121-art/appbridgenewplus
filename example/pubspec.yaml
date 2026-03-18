@@ -40,7 +40,6 @@ dev_dependencies:
 # dependency_overrides:
 #  android_id: 0.4.0
 
-  appbridgenewplus: any
 dependency_overrides:
   collection: 1.18.0
   battery_plus: ^5.0.0

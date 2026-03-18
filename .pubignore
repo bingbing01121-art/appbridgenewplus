@@ -1,35 +1,29 @@
-# Pub.dev ignore file
-# See https://dart.dev/tools/pub/publishing#filtering-files
+# Pub.dev Ignore File
+# 忽略开发过程中的分析报告
+analysis_final_report.txt
+analysis_results.txt
 
-# Binary files and large assets in example
-example/android/app/libs/
-example/ios/Runner/FestivalIcon.png
-example/release_device_logs.txt
-example/logcat_output.txt
-
-# Documentation and source control
+# 忽略 IDE 配置文件
+*.iml
 .idea/
 .vscode/
+
+# 忽略操作系统缓存
 .DS_Store
-*.bak
-*.iml
-.flutter-plugins
-.flutter-plugins-dependencies
 
-# Redundant documentation (already handled or too large)
-AppBridgeH5接口.md
-浏览器插件接入文档.md
-浏览器插件接入文档.pdf
-generate_version.sh
+# 忽略 iOS 归档和测试残留
+example/ios/Runner/Runner 2026-*
+example/ios/Podfile.lock
+ios/.DS_Store
 
-# Build artifacts
-build/
+# 忽略 Android 临时文件
 android/.gradle/
 android/local.properties
-ios/Pods/
-ios/.symlinks/
-ios/Flutter/Generated.xcconfig
-ios/Flutter/flutter_export_environment.sh
+android/settings.gradle.fixed
+example/android/local.properties
 
-# Redundant plugin sources (now used via pubspec)
-plugins/
+# 忽略本地测试生成的日志
+*.log
+android_api_logs.txt
+yc161_deps.txt
+v2_deps.txt

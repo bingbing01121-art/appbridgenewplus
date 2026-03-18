@@ -30,12 +30,12 @@ void main() {
   });
 
   test('getPlatformVersion', () async {
-    Appbridgenew appbridgenewPlugin = Appbridgenew();
+    Appbridgenew AppbridgenewplusPlugin = Appbridgenew();
     MockAppbridgenewPlatform fakePlatform = MockAppbridgenewPlatform();
     AppbridgenewPlatform.instance = fakePlatform;
 
     when(() => fakePlatform.getPlatformVersion()).thenAnswer((_) async => '42');
 
-    expect(await appbridgenewPlugin.getPlatformVersion(), '42');
+    expect(await AppbridgenewplusPlugin.getPlatformVersion(), '42');
   });
 }

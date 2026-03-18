@@ -14,10 +14,10 @@ import '../../appbridgenewplus.dart';
 import 'dart:io';
 import 'package:battery_plus/battery_plus.dart';
 
- /// 设备模块实现
- class DeviceModule extends BaseModule {
-   // 平台通道
-   final MethodChannel _platform;
+/// 设备模块实现
+class DeviceModule extends BaseModule {
+  // 平台通道
+  final MethodChannel _platform;
   /*
    * DeviceModule 构造函数
    */

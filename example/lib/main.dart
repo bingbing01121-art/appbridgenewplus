@@ -44,7 +44,7 @@ class MyApp extends StatefulWidget {
 // _MyAppState 类管理应用程序的状态和生命周期。
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   String _platformVersion = 'Unknown';
-  final _appbridgenewPlugin = Appbridgenew();
+  final _AppbridgenewplusPlugin = Appbridgenew();
   String? _demoHtmlContent;
   String? _initialUrl;
   String? _currentDownloadTaskId;
@@ -137,14 +137,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         errorMessage = 'Download task not found for id: $id';
       }
 
-      if (_appbridgenewPlugin.downloadTaskTotalBytes[id] != null &&
-          _appbridgenewPlugin.downloadTaskTotalBytes[id]! > 0) {
-        currentTotalBytes = _appbridgenewPlugin.downloadTaskTotalBytes[id]!;
+      if (_AppbridgenewplusPlugin.downloadTaskTotalBytes[id] != null &&
+          _AppbridgenewplusPlugin.downloadTaskTotalBytes[id]! > 0) {
+        currentTotalBytes = _AppbridgenewplusPlugin.downloadTaskTotalBytes[id]!;
         currentDownloadedBytes = (progress / 100 * currentTotalBytes).round();
         final int currentTime = DateTime.now().millisecondsSinceEpoch;
         final int currentBytes = currentDownloadedBytes;
-        final int? lastTime = _appbridgenewPlugin.lastProgressTime[id];
-        final int? lastBytes = _appbridgenewPlugin.lastProgressBytes[id];
+        final int? lastTime = _AppbridgenewplusPlugin.lastProgressTime[id];
+        final int? lastBytes = _AppbridgenewplusPlugin.lastProgressBytes[id];
 
         if (lastTime != null && lastBytes != null) {
           final timeDelta = currentTime - lastTime;
@@ -163,12 +163,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               formattedSpeed = '${speedInBps.toStringAsFixed(2)} B/s';
             }
 
-            _appbridgenewPlugin.lastProgressTime[id] = currentTime;
-            _appbridgenewPlugin.lastProgressBytes[id] = currentBytes;
+            _AppbridgenewplusPlugin.lastProgressTime[id] = currentTime;
+            _AppbridgenewplusPlugin.lastProgressBytes[id] = currentBytes;
           }
         } else {
-          _appbridgenewPlugin.lastProgressTime[id] = currentTime;
-          _appbridgenewPlugin.lastProgressBytes[id] = currentBytes;
+          _AppbridgenewplusPlugin.lastProgressTime[id] = currentTime;
+          _AppbridgenewplusPlugin.lastProgressBytes[id] = currentBytes;
         }
       }
 
@@ -240,15 +240,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
       if (statusString ==
           DownloadTaskStatus.complete.toString().split('.').last) {
-        _appbridgenewPlugin.emitEvent('download.completed', eventPayload);
+        _AppbridgenewplusPlugin.emitEvent('download.completed', eventPayload);
       } else if (statusString ==
           DownloadTaskStatus.failed.toString().split('.').last) {
-        _appbridgenewPlugin.emitEvent('download.failed', eventPayload);
+        _AppbridgenewplusPlugin.emitEvent('download.failed', eventPayload);
       } else if (statusString ==
           DownloadTaskStatus.canceled.toString().split('.').last) {
-        _appbridgenewPlugin.emitEvent('download.canceled', eventPayload);
+        _AppbridgenewplusPlugin.emitEvent('download.canceled', eventPayload);
       } else {
-        _appbridgenewPlugin.emitEvent('download.progress', eventPayload);
+        _AppbridgenewplusPlugin.emitEvent('download.progress', eventPayload);
       }
     });
   }
@@ -329,7 +329,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
     String platformVersion;
     try {
-      await _appbridgenewPlugin.initialize(
+      await _AppbridgenewplusPlugin.initialize(
         onNavOpen: (url, {title, animated, modal, inExternal}) async {
           if (!mounted) return;
           if (inExternal == true) {
@@ -338,7 +338,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   mode: LaunchMode.externalApplication);
             } else {}
           } else {
-            Navigator.of(_appbridgenewPlugin.mainContext!).push(
+            Navigator.of(_AppbridgenewplusPlugin.mainContext!).push(
               MaterialPageRoute(
                 builder: (context) => Scaffold(
                   appBar: AppBar(title: Text(title ?? '新页面')),
@@ -346,7 +346,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       initialUrl: url,
                       initialHtmlContent: null,
                       onWebViewCreated: (controller) {
-                        _appbridgenewPlugin.emitEvent('theme.change', {
+                        _AppbridgenewplusPlugin.emitEvent('theme.change', {
                           'theme':
                               _themeMode == ThemeMode.dark ? 'dark' : 'light'
                         });
@@ -365,17 +365,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         },
         onAddShortcut: (title, url) async {
           if (!mounted) return BridgeResponse.error(-1, 'Widget not mounted');
-          final result = await _appbridgenewPlugin.addShortcuts(title, url);
+          final result = await _AppbridgenewplusPlugin.addShortcuts(title, url);
           return BridgeResponse.success(result);
         },
         onAppIcon: (styleId) async {
           if (!mounted) return BridgeResponse.error(-1, 'Widget not mounted');
-          final result = await _appbridgenewPlugin.appIcon(styleId: styleId);
+          final result =
+              await _AppbridgenewplusPlugin.appIcon(styleId: styleId);
           return BridgeResponse.success(result);
         },
         onAppUpdateCheck: () async {
           if (!mounted) return BridgeResponse.error(-1, 'Widget not mounted');
-          final currentContext = _appbridgenewPlugin.mainContext;
+          final currentContext = _AppbridgenewplusPlugin.mainContext;
           if (currentContext == null || !currentContext.mounted) {
             return BridgeResponse.error(-1, 'No valid context.');
           }
@@ -435,7 +436,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         },
       );
 
-      platformVersion = await _appbridgenewPlugin.getPlatformVersion() ??
+      platformVersion = await _AppbridgenewplusPlugin.getPlatformVersion() ??
           'Unknown platform version';
     } on PlatformException {
       platformVersion = 'Failed to get platform version.';
@@ -449,15 +450,15 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     });
 
     try {
-      await _appbridgenewPlugin.callModuleMethod(
+      await _AppbridgenewplusPlugin.callModuleMethod(
           'core.has', {'path': 'core.getVersion'}); // 测试 core.getVersion 方法是否存在
-      await _appbridgenewPlugin.callModuleMethod(
+      await _AppbridgenewplusPlugin.callModuleMethod(
           'core.has', {'path': 'non.existent.method'}); // 测试 一个不存在的方法
     } catch (e) {
       // debugPrint('Module method test failed: $e');
     }
 
-    _appbridgenewPlugin.initialize(
+    _AppbridgenewplusPlugin.initialize(
       onNavSetTitle: (title, subtitle) {
         if (mounted) {
           setState(() {
@@ -504,8 +505,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // 处理导航打开事件，根据 URL 跳转到不同的页面或功能。
       onNavOpen: (url) {
         if (url.isNotEmpty &&
-            _appbridgenewPlugin.mainContext != null &&
-            _appbridgenewPlugin.mainContext!.mounted) {
+            _AppbridgenewplusPlugin.mainContext != null &&
+            _AppbridgenewplusPlugin.mainContext!.mounted) {
           // 处理视频播放请求
           if (url.startsWith('appbridge://video_open')) {
             final Uri uri = Uri.parse(url);
@@ -513,7 +514,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             final String? pageTitle = uri.queryParameters['title'];
 
             if (videoUrl != null) {
-              Navigator.of(_appbridgenewPlugin.mainContext!).push(
+              Navigator.of(_AppbridgenewplusPlugin.mainContext!).push(
                 MaterialPageRoute(
                   builder: (context) => VideoPlayerPage(
                       videoId: 'video_123',
@@ -522,7 +523,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       title: pageTitle,
                       vttUrl:
                           'https://cdn.theoplayer.com/video/big_buck_bunny/thumbnails.vtt',
-                      appBridge: _appbridgenewPlugin,
+                      appBridge: _AppbridgenewplusPlugin,
                       showCachingInfo: true),
                 ),
               );
@@ -533,20 +534,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             final String? novelId = uri.queryParameters['novelId'];
             final String? novelUrl = uri.queryParameters['novelUrl'];
             final String? pageTitle = uri.queryParameters['title'];
-            _appbridgenewPlugin.setNovelReaderActive(true);
-            Navigator.of(_appbridgenewPlugin.mainContext!)
+            _AppbridgenewplusPlugin.setNovelReaderActive(true);
+            Navigator.of(_AppbridgenewplusPlugin.mainContext!)
                 .push(
               MaterialPageRoute(
                 builder: (context) => NovelReaderPage(
                   novelId: novelId,
                   novelUrl: novelUrl,
                   novelTitle: pageTitle,
-                  appBridge: _appbridgenewPlugin,
+                  appBridge: _AppbridgenewplusPlugin,
                 ),
               ),
             )
                 .then((_) {
-              _appbridgenewPlugin.notifyNovelReaderDismissed();
+              _AppbridgenewplusPlugin.notifyNovelReaderDismissed();
             });
             // 处理漫画阅读请求
           } else if (url.startsWith('appbridge://comics_open')) {
@@ -556,7 +557,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             final String? pageTitle = uri.queryParameters['title'];
 
             if (comicId != null && pageTitle != null) {
-              Navigator.of(_appbridgenewPlugin.mainContext!).push(
+              Navigator.of(_AppbridgenewplusPlugin.mainContext!).push(
                 MaterialPageRoute(
                   builder: (context) => ComicsReaderPage(
                     comicId: comicId,
@@ -574,7 +575,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             final String? pageTitle = uri.queryParameters['title'];
 
             if (postId != null && pageTitle != null) {
-              Navigator.of(_appbridgenewPlugin.mainContext!).push(
+              Navigator.of(_AppbridgenewplusPlugin.mainContext!).push(
                 MaterialPageRoute(
                   builder: (context) => PostReaderPage(
                     postId: postId,
@@ -588,7 +589,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
           // 处理事件测试页面
           else if (url.contains('events_test.html')) {
-            Navigator.of(_appbridgenewPlugin.mainContext!).push(
+            Navigator.of(_AppbridgenewplusPlugin.mainContext!).push(
               MaterialPageRoute(
                 builder: (context) => Scaffold(
                   appBar: AppBar(
@@ -599,7 +600,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         icon: const Icon(Icons.repeat),
                         tooltip: '模拟原生事件 (on)',
                         onPressed: () {
-                          _appbridgenewPlugin.emitEvent(
+                          _AppbridgenewplusPlugin.emitEvent(
                             'native-to-h5',
                             {
                               'message': '来自 AppBar on 按钮',
@@ -616,7 +617,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                         icon: const Icon(Icons.looks_one),
                         tooltip: '模拟原生事件 (once)',
                         onPressed: () {
-                          _appbridgenewPlugin.emitEvent(
+                          _AppbridgenewplusPlugin.emitEvent(
                             'native-to-h5',
                             {
                               'message': '来自 AppBar once 按钮',
@@ -636,7 +637,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           'packages/appbridgenewplus/assets/events_test.html',
                       initialHtmlContent: null,
                       onWebViewCreated: (controller) {
-                        _appbridgenewPlugin.emitEvent('theme.change', {
+                        _AppbridgenewplusPlugin.emitEvent('theme.change', {
                           'theme':
                               _themeMode == ThemeMode.dark ? 'dark' : 'light'
                         });
@@ -645,7 +646,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               ),
             );
           } else {
-            Navigator.of(_appbridgenewPlugin.mainContext!).push(
+            Navigator.of(_AppbridgenewplusPlugin.mainContext!).push(
               MaterialPageRoute(
                 builder: (context) => Scaffold(
                   appBar: AppBar(title: const Text('新页面')),
@@ -653,7 +654,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       initialUrl: url,
                       initialHtmlContent: null,
                       onWebViewCreated: (controller) {
-                        _appbridgenewPlugin.emitEvent('theme.change', {
+                        _AppbridgenewplusPlugin.emitEvent('theme.change', {
                           'theme':
                               _themeMode == ThemeMode.dark ? 'dark' : 'light'
                         });
@@ -673,32 +674,32 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // 处理添加快捷方式事件。
       onAddShortcut: (title, url) async {
         if (!mounted) return BridgeResponse.error(-1, 'Widget not mounted');
-        final currentContext = _appbridgenewPlugin.mainContext;
+        final currentContext = _AppbridgenewplusPlugin.mainContext;
         if (currentContext != null && currentContext.mounted) {
           ScaffoldMessenger.of(currentContext).showSnackBar(
             SnackBar(content: Text('Added shortcut: $title, url: $url')),
           );
         } else {}
 
-        final result = await _appbridgenewPlugin.addShortcuts(title, url);
+        final result = await _AppbridgenewplusPlugin.addShortcuts(title, url);
         return BridgeResponse.success(result);
       },
       // 处理应用图标更改事件。
       onAppIcon: (styleId) async {
         if (!mounted) return BridgeResponse.error(-1, 'Widget not mounted');
-        final currentContext = _appbridgenewPlugin.mainContext;
+        final currentContext = _AppbridgenewplusPlugin.mainContext;
         if (currentContext != null && currentContext.mounted) {
           ScaffoldMessenger.of(currentContext).showSnackBar(SnackBar(
               content: Text('Requested app icon change for style: $styleId')));
         } else {}
 
-        final result = await _appbridgenewPlugin.appIcon(styleId: styleId);
+        final result = await _AppbridgenewplusPlugin.appIcon(styleId: styleId);
         return BridgeResponse.success(result);
       },
       // 处理应用更新检查事件。
       onAppUpdateCheck: () async {
         if (!mounted) return BridgeResponse.error(-1, 'Widget not mounted');
-        final currentContext = _appbridgenewPlugin.mainContext;
+        final currentContext = _AppbridgenewplusPlugin.mainContext;
         if (currentContext == null || !currentContext.mounted) {
           return BridgeResponse.error(-1, 'No valid context.');
         }
@@ -712,7 +713,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
           // 针对 iOS 的处理逻辑
           if (Platform.isIOS) {
-            await _appbridgenewPlugin.checkUpdate();
+            await _AppbridgenewplusPlugin.checkUpdate();
             // 生产环境下这里应该从服务器获取最新版本并与 iosInfo['currentVersion'] 比较
             version = '1.1.5'; // 假设服务器最新版本
             // 提示：正式发布时请替换为你的真实 App ID
@@ -773,7 +774,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           );
 
           if (userAction == 'update') {
-            await _appbridgenewPlugin.triggerAppUpdateApply(downloadUrl);
+            await _AppbridgenewplusPlugin.triggerAppUpdateApply(downloadUrl);
             return BridgeResponse.success({'userAction': 'update'});
           } else {
             return BridgeResponse.success({'userAction': 'later'});
@@ -785,7 +786,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // 处理应用更新应用事件，包括下载和安装 APK。
       onAppUpdateApply: (url) async {
         if (url == null || url.isEmpty) {
-          _appbridgenewPlugin.emitEvent('apk.install.failed',
+          _AppbridgenewplusPlugin.emitEvent('apk.install.failed',
               {'reason': 'Download URL is null or empty.'});
           return BridgeResponse.error(
               -1, 'Download URL cannot be null or empty.');
@@ -793,7 +794,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         if (!mounted) {
           return BridgeResponse.error(-1, 'Widget not mounted');
         }
-        final currentContext = _appbridgenewPlugin.mainContext;
+        final currentContext = _AppbridgenewplusPlugin.mainContext;
         if (currentContext == null || !currentContext.mounted) {
           return BridgeResponse.error(-1, 'No valid context.');
         }
@@ -801,7 +802,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // 针对 iOS 的特殊处理：直接跳转，不显示下载进度条
         if (Platform.isIOS) {
           try {
-            await _appbridgenewPlugin.applyUpdate(url);
+            await _AppbridgenewplusPlugin.applyUpdate(url);
             ScaffoldMessenger.of(currentContext).showSnackBar(
                 const SnackBar(content: Text('正在为您跳转至 App Store...')));
             return BridgeResponse.success(true);
@@ -820,8 +821,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         StreamSubscription? progressSubscription;
 
         double currentProgress = 0.0;
-        final String? returnedTaskId = await _appbridgenewPlugin
-            .applyUpdate(url, downloadId: localGeneratedDownloadId);
+        final String? returnedTaskId =
+            await _AppbridgenewplusPlugin.applyUpdate(url,
+                downloadId: localGeneratedDownloadId);
         if (mounted) {
           setState(() {
             _currentDownloadTaskId = returnedTaskId;
@@ -848,8 +850,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                       String totalSize = '未知';
 
                       if (progressSubscription == null) {
-                        progressSubscription = _appbridgenewPlugin
-                            .on('download.progress', (eventData) {
+                        progressSubscription = _AppbridgenewplusPlugin.on(
+                            'download.progress', (eventData) {
                           final Map<String, dynamic> data =
                               eventData['payload'] as Map<String, dynamic>;
                           if (data['id'] ==
@@ -870,7 +872,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             });
                           }
                         });
-                        _appbridgenewPlugin.on('download.completed',
+                        _AppbridgenewplusPlugin.on('download.completed',
                             (eventData) {
                           final Map<String, dynamic> data =
                               eventData['payload'] as Map<String, dynamic>;
@@ -884,7 +886,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             }
                           }
                         });
-                        _appbridgenewPlugin.on('download.failed', (eventData) {
+                        _AppbridgenewplusPlugin.on('download.failed',
+                            (eventData) {
                           final Map<String, dynamic> data =
                               eventData['payload'] as Map<String, dynamic>;
                           if (data['id'] ==
@@ -897,7 +900,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             }
                           }
                         });
-                        _appbridgenewPlugin.on('download.canceled',
+                        _AppbridgenewplusPlugin.on('download.canceled',
                             (eventData) {
                           final Map<String, dynamic> data =
                               eventData['payload'] as Map<String, dynamic>;
@@ -938,7 +941,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                             onPressed: () async {
                               final idToCancel = _currentDownloadTaskId ??
                                   localGeneratedDownloadId;
-                              await _appbridgenewPlugin.download
+                              await _AppbridgenewplusPlugin.download
                                   ?.handleMethod('cancel', {'id': idToCancel});
                               progressSubscription?.cancel();
                               if (!downloadCompleter.isCompleted) {
@@ -979,11 +982,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             if (downloadedFilePath != null && downloadedFilePath.isNotEmpty) {
               _pendingInstallApkPath = downloadedFilePath; // 存储路径，以备在应用恢复时继续安装
               final bool? installInitiated =
-                  await _appbridgenewPlugin.apkInstall(downloadedFilePath);
+                  await _AppbridgenewplusPlugin.apkInstall(downloadedFilePath);
               if (installInitiated != true) {
                 ScaffoldMessenger.of(currentContext).showSnackBar(
                     const SnackBar(content: Text('APK安装失败，请尝试从通知栏或文件管理器安装。')));
-                _appbridgenewPlugin.emitEvent('apk.install.failed', {
+                _AppbridgenewplusPlugin.emitEvent('apk.install.failed', {
                   'path': downloadedFilePath,
                   'reason': 'Failed to initiate install intent.'
                 });
@@ -992,7 +995,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             } else {
               ScaffoldMessenger.of(currentContext).showSnackBar(
                   const SnackBar(content: Text('更新失败：无法获取文件路径。')));
-              _appbridgenewPlugin.emitEvent('apk.install.failed', {
+              _AppbridgenewplusPlugin.emitEvent('apk.install.failed', {
                 'path': null,
                 'reason': 'Downloaded file path is null or empty.'
               });
@@ -1000,7 +1003,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           } else {
             ScaffoldMessenger.of(currentContext).showSnackBar(
                 SnackBar(content: Text('更新失败: ${downloadError ?? '未知错误'}')));
-            _appbridgenewPlugin.emitEvent('download.failed', {
+            _AppbridgenewplusPlugin.emitEvent('download.failed', {
               'url': url,
               'error': downloadError ?? 'Unknown download error.'
             });
@@ -1017,17 +1020,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
       if (_pendingInstallApkPath != null) {
-        final currentContext = _appbridgenewPlugin.mainContext;
+        final currentContext = _AppbridgenewplusPlugin.mainContext;
         if (currentContext != null && currentContext.mounted) {
           ScaffoldMessenger.of(currentContext).showSnackBar(
               const SnackBar(content: Text('检测到有未完成的APK安装，尝试继续安装...')));
           final bool? installInitiated =
-              await _appbridgenewPlugin.apkInstall(_pendingInstallApkPath!);
+              await _AppbridgenewplusPlugin.apkInstall(_pendingInstallApkPath!);
           if (installInitiated == true) {
           } else {
             ScaffoldMessenger.of(currentContext).showSnackBar(
                 const SnackBar(content: Text('APK安装失败，请尝试从通知栏或文件管理器安装。')));
-            _appbridgenewPlugin.emitEvent('apk.install.failed', {
+            _AppbridgenewplusPlugin.emitEvent('apk.install.failed', {
               'path': _pendingInstallApkPath,
               'reason': 'Failed to initiate install intent on resume.'
             });
@@ -1103,7 +1106,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           _currentAppBarForegroundColor =
                               _getAppBarForegroundColor(_themeMode);
                           _currentAppBarStyle = _getAppBarStyle(_themeMode);
-                          _appbridgenewPlugin.emitEvent('theme.change', {
+                          _AppbridgenewplusPlugin.emitEvent('theme.change', {
                             'theme':
                                 _themeMode == ThemeMode.dark ? 'dark' : 'light'
                           });
@@ -1130,9 +1133,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Future<void> _preWarmSignalingServer() async {
     try {
       const String signalingServerUrl = WebRTCConfig.signalingServerUrl;
-      final String httpUrl = '${signalingServerUrl
-              .replaceFirst('wss://', 'https://')
-              .replaceFirst('ws://', 'http://')}/ping';
+      final String httpUrl =
+          '${signalingServerUrl.replaceFirst('wss://', 'https://').replaceFirst('ws://', 'http://')}/ping';
       debugPrint('🔥 程序启动：正在预热信令服务器以唤醒冷启动: $httpUrl');
       // 发起一个简单的 GET 请求，无需等待结果
       http

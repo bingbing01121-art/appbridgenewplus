@@ -1,4 +1,4 @@
-package com.example.appbridgenew
+package com.example.appbridgenewplus
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -201,7 +201,7 @@ object VideoCacheManager {
         handler.post {
             try {
                 Log.d(TAG, "Notifying M3U8 progress: $payload")
-                AppbridgenewPlugin.staticChannel?.invokeMethod("onM3u8DownloadProgress", payload)
+                AppbridgenewplusPlugin.staticChannel?.invokeMethod("onM3u8DownloadProgress", payload)
             } catch (e: Exception) {
             }
         }

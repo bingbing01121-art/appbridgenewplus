@@ -41,7 +41,7 @@ class _ViewerPageState extends State<ViewerPage> {
   final String _signalingServerUrl = WebRTCConfig.signalingServerUrl;
 
   // AppBridge 插件实例
-  final _appbridgenewPlugin = Appbridgenew();
+  final _AppbridgenewplusPlugin = Appbridgenew();
 
   // RTCPeerConnection 实例
   RTCPeerConnection? _peerConnection;
@@ -190,14 +190,14 @@ class _ViewerPageState extends State<ViewerPage> {
     _initSharedPreferences();
     _previousViewerList = [];
     // 开启屏幕常亮
-    _appbridgenewPlugin.initLiveStream("viewer", "");
+    _AppbridgenewplusPlugin.initLiveStream("viewer", "");
   }
 
   @override
   void dispose() {
     _log('🔴 _ViewerPageState dispose called.');
     // 恢复自动息屏
-    _appbridgenewPlugin.stopLiveStream(_selectedRoomId ?? "viewer");
+    _AppbridgenewplusPlugin.stopLiveStream(_selectedRoomId ?? "viewer");
 
     // 1. 获取并停止远程流的所有轨道
     final remoteStream = _remoteRenderer.srcObject;
@@ -357,7 +357,7 @@ class _ViewerPageState extends State<ViewerPage> {
     try {
       _channel = WebSocketChannel.connect(Uri.parse(_signalingServerUrl));
       _log('✅ WebSocket 连接尝试已发起。');
-      _appbridgenewPlugin.emitEvent('live.ready', {});
+      _AppbridgenewplusPlugin.emitEvent('live.ready', {});
       setState(() {
         _isAttemptingSignalingReconnect = false;
         _signalingReconnectAttempts = 0;
@@ -376,8 +376,8 @@ class _ViewerPageState extends State<ViewerPage> {
         onError: (error) {
           if (!mounted) return;
           _log('❌ WebSocket 连接错误: $error');
-          _appbridgenewPlugin
-              .emitEvent('live.error', {'message': error.toString()});
+          _AppbridgenewplusPlugin.emitEvent(
+              'live.error', {'message': error.toString()});
           _reconnectSignaling();
         },
       );
@@ -391,7 +391,7 @@ class _ViewerPageState extends State<ViewerPage> {
       });
       _log(
           '👋 live.audience.register → 正在注册为观众"$_username" (ID: ${_persistentId!.substring(0, 8)})');
-      _appbridgenewPlugin.emitEvent('live.audience.join',
+      _AppbridgenewplusPlugin.emitEvent('live.audience.join',
           {'viewerId': _persistentId, 'username': _username});
       _sendMessage({'type': 'request-ice-servers', 'payload': {}});
       _log('⏳ 已发送注册和ICE服务器请求。');
@@ -414,8 +414,8 @@ class _ViewerPageState extends State<ViewerPage> {
 
     if (_signalingReconnectAttempts >= _maxSignalingReconnectAttempts) {
       _log('❌ 达到信令服务器最大重连次数，停止重试。');
-      _appbridgenewPlugin
-          .emitEvent('live.error', {'message': '达到信令服务器最大重连次数，停止重试。'});
+      _AppbridgenewplusPlugin.emitEvent(
+          'live.error', {'message': '达到信令服务器最大重连次数，停止重试。'});
       if (!mounted) return;
       setState(() {
         _isAttemptingSignalingReconnect = false;
@@ -562,7 +562,7 @@ class _ViewerPageState extends State<ViewerPage> {
     switch (message['type']) {
       case 'registered':
         _log('✍️  用户注册成功。');
-        _appbridgenewPlugin.emitEvent('live.audience.join',
+        _AppbridgenewplusPlugin.emitEvent('live.audience.join',
             {'viewerId': _persistentId, 'username': _username});
         if (payload['iceServers'] != null) {
           setState(() {
@@ -597,10 +597,10 @@ class _ViewerPageState extends State<ViewerPage> {
       case 'joined-room':
         _log('🚪 成功加入房间: ${payload['roomId']}');
         // 观众加入房间成功，触发 iOS 禁止息屏逻辑
-        _appbridgenewPlugin.initLiveStream(
+        _AppbridgenewplusPlugin.initLiveStream(
             payload['roomId'], _signalingServerUrl);
 
-        _appbridgenewPlugin.emitEvent('live.audience.join', {
+        _AppbridgenewplusPlugin.emitEvent('live.audience.join', {
           'viewerId': _persistentId,
           'username': _username,
           'roomId': payload['roomId']
@@ -621,7 +621,7 @@ class _ViewerPageState extends State<ViewerPage> {
         setState(() {
           _isBroadcasterReconnecting = true;
         });
-        _appbridgenewPlugin.emitEvent('live.connection.change', {
+        _AppbridgenewplusPlugin.emitEvent('live.connection.change', {
           'type': 'broadcaster-status',
           'state': 'disconnected',
           'roomId': _selectedRoomId
@@ -649,7 +649,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
       case 'room-closed':
         _log('🚪 房间已关闭。');
-        _appbridgenewPlugin.emitEvent('live.audience.leave', {
+        _AppbridgenewplusPlugin.emitEvent('live.audience.leave', {
           'broadcasterId': _broadcasterId,
           'reason': 'room-closed',
           'roomId': _selectedRoomId
@@ -671,7 +671,7 @@ class _ViewerPageState extends State<ViewerPage> {
         break;
       case 'kicked':
         _log('👢 ${payload['reason']}');
-        _appbridgenewPlugin.emitEvent('live.audience.leave', {
+        _AppbridgenewplusPlugin.emitEvent('live.audience.leave', {
           'broadcasterId': _broadcasterId,
           'reason': 'kicked',
           'message': payload['reason'],
@@ -715,7 +715,7 @@ class _ViewerPageState extends State<ViewerPage> {
       case 'viewer-muted-status':
         final bool isMuted = payload['isMuted'];
         _log('${isMuted ? '🚫' : '✅'} 您已被主播${isMuted ? '禁言' : '解除禁言'} (信令)。');
-        _appbridgenewPlugin.emitEvent('live.chat.moderation', {
+        _AppbridgenewplusPlugin.emitEvent('live.chat.moderation', {
           'action': isMuted ? 'mute-chat' : 'unmute-chat',
           'targetId': _persistentId,
           'isMuted': isMuted,
@@ -821,7 +821,7 @@ class _ViewerPageState extends State<ViewerPage> {
 
     _peerConnection?.onConnectionState = (state) {
       _log('🔄 live.connection.change → PeerConnection 状态: $state');
-      _appbridgenewPlugin.emitEvent('live.connection.change', {
+      _AppbridgenewplusPlugin.emitEvent('live.connection.change', {
         'type': 'peerConnectionState',
         'state': state.toString(),
         'broadcasterId': _broadcasterId,
@@ -829,7 +829,7 @@ class _ViewerPageState extends State<ViewerPage> {
       });
       if (state == RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
         _log('👋 live.audience.leave → 直播连接已关闭。');
-        _appbridgenewPlugin.emitEvent('live.audience.leave', {
+        _AppbridgenewplusPlugin.emitEvent('live.audience.leave', {
           'viewerId': _persistentId,
           'broadcasterId': _broadcasterId,
           'roomId': _selectedRoomId
@@ -842,7 +842,7 @@ class _ViewerPageState extends State<ViewerPage> {
               RTCPeerConnectionState.RTCPeerConnectionStateDisconnected ||
           state == RTCPeerConnectionState.RTCPeerConnectionStateFailed) {
         _log('⚠️ PeerConnection 状态为 $state。尝试重连...');
-        _appbridgenewPlugin.emitEvent('live.connection.change', {
+        _AppbridgenewplusPlugin.emitEvent('live.connection.change', {
           'type': 'peerConnectionState',
           'state': state.toString(),
           'broadcasterId': _broadcasterId,
@@ -857,7 +857,7 @@ class _ViewerPageState extends State<ViewerPage> {
     };
     _peerConnection?.onIceConnectionState = (state) {
       _log('📡 ICE 连接状态: $state');
-      _appbridgenewPlugin.emitEvent('live.connection.change', {
+      _AppbridgenewplusPlugin.emitEvent('live.connection.change', {
         'type': 'iceConnectionState',
         'state': state.toString(),
         'broadcasterId': _broadcasterId,
@@ -873,7 +873,7 @@ class _ViewerPageState extends State<ViewerPage> {
     };
     _peerConnection?.onTrack = (RTCTrackEvent event) {
       _log('▶️ live.play → 收到远程媒体流，开始播放直播。');
-      _appbridgenewPlugin.emitEvent('live.play',
+      _AppbridgenewplusPlugin.emitEvent('live.play',
           {'broadcasterId': _broadcasterId, 'roomId': _selectedRoomId});
       if (event.track.kind == 'video') {
         _remoteRenderer.srcObject = event.streams[0];
@@ -885,7 +885,7 @@ class _ViewerPageState extends State<ViewerPage> {
       _log('💬 数据通道已创建。');
       _dataChannel?.onDataChannelState = (state) {
         _log('💬 数据通道状态: $state');
-        _appbridgenewPlugin.emitEvent('live.connection.change', {
+        _AppbridgenewplusPlugin.emitEvent('live.connection.change', {
           'type': 'dataChannelState',
           'state': state.toString(),
           'broadcasterId': _broadcasterId,
@@ -1013,7 +1013,7 @@ class _ViewerPageState extends State<ViewerPage> {
       case 'live.chat.message':
         _log(
             '💬 live.chat.message → 收到新弹幕: [${payload['user']}] ${payload['text']}');
-        _appbridgenewPlugin.emitEvent('live.chat.message', {
+        _AppbridgenewplusPlugin.emitEvent('live.chat.message', {
           'sender': payload['user'],
           'message': payload['text'],
           'roomId': _selectedRoomId
@@ -1040,7 +1040,7 @@ class _ViewerPageState extends State<ViewerPage> {
         break;
       case 'live.like':
         _log('👍 live.like → 收到点赞来自: ${payload['user']}');
-        _appbridgenewPlugin.emitEvent('live.like',
+        _AppbridgenewplusPlugin.emitEvent('live.like',
             {'sender': payload['user'], 'roomId': _selectedRoomId});
         if (mounted) {
           setState(() {
@@ -1056,7 +1056,7 @@ class _ViewerPageState extends State<ViewerPage> {
       case 'live.gift.send':
         _log(
             '🎁 live.gift.receive → 收到礼物 [${payload['giftId']}] 来自: ${payload['user']}');
-        _appbridgenewPlugin.emitEvent('live.gift.send', {
+        _AppbridgenewplusPlugin.emitEvent('live.gift.send', {
           'sender': payload['user'],
           'giftId': payload['giftId'],
           'count': 1,
@@ -1081,7 +1081,7 @@ class _ViewerPageState extends State<ViewerPage> {
         break;
       case 'live.anchor.mute':
         _log('🔇 live.anchor.mute → 主播已静音');
-        _appbridgenewPlugin.emitEvent('live.anchor.mute', {
+        _AppbridgenewplusPlugin.emitEvent('live.anchor.mute', {
           'anchorId': _broadcasterId,
           'isMuted': true,
           'roomId': _selectedRoomId
@@ -1089,7 +1089,7 @@ class _ViewerPageState extends State<ViewerPage> {
         break;
       case 'live.anchor.unmute':
         _log('🔊 live.anchor.unmute → 主播已取消静音');
-        _appbridgenewPlugin.emitEvent('live.anchor.unmute', {
+        _AppbridgenewplusPlugin.emitEvent('live.anchor.unmute', {
           'anchorId': _broadcasterId,
           'isMuted': false,
           'roomId': _selectedRoomId
@@ -1168,7 +1168,7 @@ class _ViewerPageState extends State<ViewerPage> {
         'payload': {'user': _username, 'text': text}
       })));
       _log('💬 (我): $text');
-      _appbridgenewPlugin.emitEvent('live.chat.message',
+      _AppbridgenewplusPlugin.emitEvent('live.chat.message',
           {'sender': _username, 'message': text, 'roomId': _selectedRoomId});
 
       if (mounted) {
@@ -1205,7 +1205,7 @@ class _ViewerPageState extends State<ViewerPage> {
         'payload': {'user': _username}
       })));
       _log('👍 (我): 点了个赞');
-      _appbridgenewPlugin.emitEvent(
+      _AppbridgenewplusPlugin.emitEvent(
           'live.like', {'sender': _username, 'roomId': _selectedRoomId});
       if (mounted) {
         setState(() {
@@ -1232,7 +1232,7 @@ class _ViewerPageState extends State<ViewerPage> {
         'payload': {'user': _username, 'giftId': giftId, 'count': 1}
       })));
       _log('🎁 (我): 送出了 $giftId');
-      _appbridgenewPlugin.emitEvent('live.gift.send', {
+      _AppbridgenewplusPlugin.emitEvent('live.gift.send', {
         'sender': _username,
         'giftId': giftId,
         'count': 1,
@@ -1268,7 +1268,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _log('重置房间选择状态...');
     // 恢复息屏
     if (_selectedRoomId != null) {
-      _appbridgenewPlugin.stopLiveStream(_selectedRoomId!);
+      _AppbridgenewplusPlugin.stopLiveStream(_selectedRoomId!);
     }
 
     _peerConnection?.close();

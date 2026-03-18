@@ -1,4 +1,4 @@
-group = "com.example.appbridgenew"
+group = "com.example.appbridgenewplus"
 version = "1.0-SNAPSHOT"
 
 buildscript {
@@ -56,7 +56,7 @@ rootProject.allprojects {
 
 android {
     if (project.android.hasProperty("namespace")) {
-        namespace = "com.example.appbridgenew"
+        namespace = "com.example.appbridgenewplus"
     }
 
     compileSdk 34
