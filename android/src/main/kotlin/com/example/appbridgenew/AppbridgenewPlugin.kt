@@ -3,8 +3,6 @@ package com.example.appbridgenew
 //
 //  AppbridgenewPlugin.kt
 //  appbridgenewplus
-//
-//  Created by Appbridgenew on 2024/7/1.
 //  此文件是 Appbridgenew Flutter 插件的 Android 主实现。
 //  它负责处理来自 Flutter 的方法调用，并桥接到原生的 Android 功能。
 //  包含事件发送、下载管理、环境信息获取、UI 操作、存储、权限、设备信息、分享、通知、认证支付以及多媒体内容处理等模块。

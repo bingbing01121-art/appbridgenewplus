@@ -3,11 +3,12 @@
 /// 弹幕显示、收藏、M3U8 视频缓存管理、视频质量切换以及字幕选择等丰富功能。
 /// 页面通过 `Appbridgenew` 实例与 H5 或原生应用进行事件交互。
 library;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-import 'package:appbridgenewplus/appbridgenew.dart';
-import 'package:appbridgenewplus/appbridgenew_platform_interface.dart';
+import 'package:appbridgenewplus/appbridgenewplus.dart';
+import 'package:appbridgenewplus/appbridgenewplus_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:screen_brightness/screen_brightness.dart';
@@ -101,14 +102,10 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
   Duration _dragSeekPosition = Duration.zero;
   // 是否正在水平快进
   bool _isSeeking = false;
-  // 快进偏移
-  int _seekAmount = 0;
   // 开始亮度
   double _initialBrightness = 0.5;
   // 开始音量
   double _initialVolume = 0.5;
-  // 实时音量
-  double _currentVolume = 0.0;
   // 实时亮度
   double _currentBrightness = 0.5;
 
@@ -134,8 +131,6 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
 
   // 画中画模式
   bool _isPiPMode = false;
-  // 当前字幕语言
-  String? _currentSubtitleLanguage;
   // 收藏状态
   bool _isFavorite = false;
   // 弹幕
@@ -166,32 +161,32 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
   void initState() {
     super.initState();
 
-
     _initializePlayer();
     _initVolumeAndBrightness();
     _loadVttData();
 
-    _m3u8ProgressSubscription = 
+    _m3u8ProgressSubscription =
         Appbridgenew().onM3u8DownloadProgressStream.listen((args) {
-          if (!mounted) return;
+      if (!mounted) return;
 
-          final eventId = args['id'] as String?;
-          final videoHashId = sha1.convert(utf8.encode(widget.videoUrl)).toString();
-          if (eventId != videoHashId) {
-            return;
-          }
+      final eventId = args['id'] as String?;
+      final videoHashId = sha1.convert(utf8.encode(widget.videoUrl)).toString();
+      if (eventId != videoHashId) {
+        return;
+      }
 
-          setState(() {
-            _isCaching = (args['status'] == "downloading");
-            _cachingProgress = args['progress'] ?? 0;
-            _cachingSpeed = args['speed'] ?? '0 KB/s';
-            _cachingBytesDownloaded = (args['bytesDownloaded'] as num?)?.toInt() ?? 0;
-            _cachingBytesTotal = (args['bytesTotal'] as num?)?.toInt() ?? 0;
-            if (args['status'] == "completed") {
-              _isCached = true;
-            }
-          });
-        });
+      setState(() {
+        _isCaching = (args['status'] == "downloading");
+        _cachingProgress = args['progress'] ?? 0;
+        _cachingSpeed = args['speed'] ?? '0 KB/s';
+        _cachingBytesDownloaded =
+            (args['bytesDownloaded'] as num?)?.toInt() ?? 0;
+        _cachingBytesTotal = (args['bytesTotal'] as num?)?.toInt() ?? 0;
+        if (args['status'] == "completed") {
+          _isCached = true;
+        }
+      });
+    });
 
     _pipModeSubscription = Appbridgenew().onPiPModeChangedStream.listen((args) {
       if (!mounted) return;
@@ -217,7 +212,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
       _log('PiP模式切换: ${isInPiP ? "进入" : "退出"}');
     });
 
-    _videoStateSubscription = 
+    _videoStateSubscription =
         Appbridgenew().onVideoStateChangedStream.listen((args) {
       if (!mounted) return;
       final String state = args['state'];
@@ -251,12 +246,13 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
     try {
       final dio = Dio();
       final response = await dio.get(url);
+      if (!mounted) return;
       if (response.statusCode == 200) {
         final baseUrl = url.substring(0, url.lastIndexOf('/') + 1);
         _parseVtt(response.data.toString(), baseUrl);
       }
     } catch (e) {
-      _log('关键帧 VTT 加载失败: $e');
+      debugPrint('关键帧 VTT 加载失败: $e');
     }
   }
 
@@ -301,7 +297,8 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
    */
   void _log(String message) {
     if (_isLogWebViewReady && mounted) {
-      _logWebViewController.runJavaScript('addLog(`${message.replaceAll('`', '\\`')}`)');
+      _logWebViewController
+          .runJavaScript('addLog(`${message.replaceAll('`', '\\`')}`)');
     } else {
       _pendingLogMessages.add(message);
     }
@@ -353,7 +350,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
           .checkM3u8CacheStatus(url: widget.videoUrl);
       if (mounted) setState(() => _isCached = cacheStatus['isCached'] ?? false);
 
-      _videoPlayerController = 
+      _videoPlayerController =
           VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
       await _videoPlayerController.initialize();
       _setupListenersAndPlay();
@@ -368,6 +365,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
         duration: _videoPlayerController.value.duration.inSeconds,
       );
     } catch (e) {
+      if (!mounted) return;
       if (!_playerInitializedCompleter.isCompleted) {
         _playerInitializedCompleter.completeError(e);
       }
@@ -494,7 +492,8 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
    */
   void _onHorizontalDragStart(DragStartDetails details) {
     if (_isDraggingScrubBar || _isScrubbing) return;
-    if (details.globalPosition.dy > (MediaQuery.of(context).size.height - 120)) {
+    if (details.globalPosition.dy >
+        (MediaQuery.of(context).size.height - 120)) {
       return;
     }
 
@@ -531,10 +530,10 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
       _videoPlayerController.setVolume(newVolume);
       if (oldVol > 0 && newVolume == 0) {
         _emit('player.muted', {'volume': 0.0});
-      } else if (oldVol == 0 && newVolume > 0)
+      } else if (oldVol == 0 && newVolume > 0) {
         _emit('player.unmuted', {'volume': newVolume});
+      }
       setState(() {
-        _currentVolume = newVolume;
         _isAdjusting = true;
         _adjustType = 'volume';
       });
@@ -553,11 +552,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
     Duration newPos = _initialSeekPosition + Duration(seconds: seekSeconds);
     if (newPos < Duration.zero) {
       newPos = Duration.zero;
-    } else if (newPos > _videoPlayerController.value.duration)
+    } else if (newPos > _videoPlayerController.value.duration) {
       newPos = _videoPlayerController.value.duration;
+    }
     _dragSeekPosition = newPos;
     setState(() {
-      _seekAmount = seekSeconds;
       _isAdjusting = true;
       _adjustType = 'seek';
     });
@@ -695,7 +694,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
     final wasPlaying = _isPlaying;
     await _videoPlayerController.pause();
     await _videoPlayerController.dispose();
-    _videoPlayerController = 
+    _videoPlayerController =
         VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
     await _videoPlayerController.initialize();
     await _videoPlayerController.seekTo(currentPos);
@@ -760,16 +759,20 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
               ListTile(
                   title: const Text('关闭字幕'),
                   onTap: () {
-                    setState(() => _currentSubtitleLanguage = null);
                     _videoPlayerController.setClosedCaptionFile(null);
                     _emit('player.subtitle.change', {'lang': 'off'});
                     Navigator.pop(context);
                   }),
-                          ListTile(title: const Text('中文 (WebVTT)'), onTap: () {
-                            setState(() => _currentSubtitleLanguage = 'zh');
-                            _emit('player.subtitle.change', {'lang': 'zh', 'url': widget.subtitleUrl ?? defaultVtt});
-                            Navigator.pop(context);
-                          })            ])));
+              ListTile(
+                  title: const Text('中文 (WebVTT)'),
+                  onTap: () {
+                    _emit('player.subtitle.change', {
+                      'lang': 'zh',
+                      'url': widget.subtitleUrl ?? defaultVtt
+                    });
+                    Navigator.pop(context);
+                  })
+            ])));
   }
 
   @override
@@ -820,16 +823,24 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
 
                     // 右上角缓存标签
                     if (widget.showCachingInfo && !_isPiPMode)
-                      Positioned(top: 10, right: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8.0)), child: Text(
-                        _isCaching
-                            ? (_cachingBytesTotal != -1
-                                ? '下载中: $_cachingProgress% ${(_cachingBytesTotal > 0 && _cachingBytesDownloaded > 0) ? '(${_formatBytes(_cachingBytesDownloaded)} / ${_formatBytes(_cachingBytesTotal)}) ' : ''}($_cachingSpeed)'
-                                : '下载中: $_cachingProgress% ($_cachingSpeed)')
-                            : (_isCached
-                                ? '已缓存'
-                                : '未缓存'),
-                        style: const TextStyle(color: Colors.yellow, fontSize: 12), 
-                      ))),
+                      Positioned(
+                          top: 10,
+                          right: 10,
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0, vertical: 4.0),
+                              decoration: BoxDecoration(
+                                  color: Colors.black54,
+                                  borderRadius: BorderRadius.circular(8.0)),
+                              child: Text(
+                                _isCaching
+                                    ? (_cachingBytesTotal != -1
+                                        ? '下载中: $_cachingProgress% ${(_cachingBytesTotal > 0 && _cachingBytesDownloaded > 0) ? '(${_formatBytes(_cachingBytesDownloaded)} / ${_formatBytes(_cachingBytesTotal)}) ' : ''}($_cachingSpeed)'
+                                        : '下载中: $_cachingProgress% ($_cachingSpeed)')
+                                    : (_isCached ? '已缓存' : '未缓存'),
+                                style: const TextStyle(
+                                    color: Colors.yellow, fontSize: 12),
+                              ))),
 
                     // 中间反馈框
                     if (_isAdjusting && !_isPiPMode)
@@ -895,13 +906,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
                                           Colors.blue)))),
 
                     // 平滑弹幕
-                    ..._comments
-                        .map((comment) => DanmakuWidget(
-                            key: ValueKey(comment.id),
-                            comment: comment,
-                            onComplete: (id) => setState(() =>
-                                _comments.removeWhere((c) => c.id == id))))
-                        ,
+                    ..._comments.map((comment) => DanmakuWidget(
+                        key: ValueKey(comment.id),
+                        comment: comment,
+                        onComplete: (id) => setState(
+                            () => _comments.removeWhere((c) => c.id == id)))),
                   ],
                 ),
               ));
@@ -930,9 +939,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
       ),
       body: Column(children: <Widget>[
         videoPlayerArea,
-                    Expanded(
-                        child: Container() // Temporarily disable WebView for logging
-                    )      ]),
+        Expanded(child: Container() // Temporarily disable WebView for logging
+            )
+      ]),
     );
   }
 
@@ -1044,9 +1053,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage>
                         onSelected: (val) {
                           if (val == 'speed') {
                             _showPlaybackSpeedSheet();
-                          } else if (val == 'quality')
+                          } else if (val == 'quality') {
                             _showQualitySheet();
-                          else if (val == 'subtitle') _showSubtitleSheet();
+                          } else if (val == 'subtitle') {
+                            _showSubtitleSheet();
+                          }
                         },
                         itemBuilder: (context) => [
                           const PopupMenuItem(

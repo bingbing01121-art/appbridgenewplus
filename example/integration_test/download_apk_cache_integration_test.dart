@@ -1,15 +1,12 @@
 // This is a basic Flutter integration test.
-//
 // Since integration tests run in a full Flutter application, they can interact
 // with the host side of a plugin implementation, unlike Dart unit tests.
-//
 // For more information about Flutter integration tests, please see
 // https://docs.flutter.dev/cookbook/testing/integration/introduction
 
+import 'package:appbridgenewplus/appbridgenewplus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-
-import 'package:appbridgenewplus/appbridgenew.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -17,11 +14,13 @@ void main() {
   group('Download / APK / Cache Integration Tests', () {
     final Appbridgenew plugin = Appbridgenew();
 
-    testWidgets('download.start returns a task ID', (WidgetTester tester) async {
+    testWidgets('download.start returns a task ID',
+        (WidgetTester tester) async {
       // It's hard to test actual download completion in integration tests without a mock server
       // or a very reliable network. We'll check if the method call returns a valid structure.
       final result = await plugin.callModuleMethod('download.start', {
-        'url': 'https://www.example.com/testfile.txt', // Use a small, accessible file
+        'url':
+            'https://www.example.com/testfile.txt', // Use a small, accessible file
         'fileName': 'testfile.txt',
       });
 
@@ -41,7 +40,8 @@ void main() {
       expect(result.data, isA<bool>());
     });
 
-    testWidgets('cache.getSize returns size in bytes', (WidgetTester tester) async {
+    testWidgets('cache.getSize returns size in bytes',
+        (WidgetTester tester) async {
       final result = await plugin.callModuleMethod('cache.getSize', {});
 
       expect(result.code, 0);

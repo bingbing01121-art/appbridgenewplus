@@ -3,11 +3,11 @@
 /// 允许 H5 页面设置、获取、移除和清除存储在 `SharedPreferences` 中的数据。
 /// 支持为存储项设置过期时间 (TTL)。
 library;
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'base_module.dart';
-import '../models/bridge_response.dart';
-import '../../appbridgenew.dart';
+import '../../appbridgenewplus.dart';
 
 /// 存储模块
 class StorageModule extends BaseModule {
@@ -54,7 +54,8 @@ class StorageModule extends BaseModule {
       if (value != null) {
         final expiryKey = '${key}_expiry';
         final expiryTime = prefs.getInt(expiryKey);
-        if (expiryTime != null && DateTime.now().millisecondsSinceEpoch > expiryTime) {
+        if (expiryTime != null &&
+            DateTime.now().millisecondsSinceEpoch > expiryTime) {
           await prefs.remove(key);
           await prefs.remove(expiryKey);
           return BridgeResponse.success(null);

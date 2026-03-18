@@ -3,10 +3,11 @@
 /// 例如获取当前用户的身份验证令牌 (token) 和刷新令牌。
 /// 它通过调用 `AppbridgenewPlatform.instance` 提供的方法来与原生平台进行通信。
 library;
+
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';
-import '../../appbridgenew_platform_interface.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 
 /*
  * Auth模块实现
@@ -39,7 +40,8 @@ class AuthModule extends BaseModule {
    */
   Future<BridgeResponse> _getToken() async {
     try {
-      final Map<String, dynamic> token = await AppbridgenewPlatform.instance.getToken();
+      final Map<String, dynamic> token =
+          await AppbridgenewPlatform.instance.getToken();
       return BridgeResponse.success(token);
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
@@ -51,7 +53,8 @@ class AuthModule extends BaseModule {
    */
   Future<BridgeResponse> _refreshToken() async {
     try {
-      final Map<String, dynamic> token = await AppbridgenewPlatform.instance.refreshToken();
+      final Map<String, dynamic> token =
+          await AppbridgenewPlatform.instance.refreshToken();
       return BridgeResponse.success(token);
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());

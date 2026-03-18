@@ -4,6 +4,7 @@
 /// 它使用 Flutter 的动画系统实现复杂的组合动画效果（移动、渐隐、缩放），
 /// 并在动画完成后通过回调通知父组件进行清理。
 library;
+
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -65,7 +66,6 @@ class _GiftAnimationWidgetState extends State<GiftAnimationWidget>
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 70),
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 20),
     ]).animate(_controller);
-
 
     _scaleAnimation = Tween<double>(begin: 1.2, end: 0.5).animate(
       CurvedAnimation(
@@ -134,7 +134,8 @@ class _GiftAnimationWidgetState extends State<GiftAnimationWidget>
               const SizedBox(height: 8),
               // 文本标签
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.5),
                   borderRadius: BorderRadius.circular(20),

@@ -5,6 +5,7 @@
 /// 以及处理桌面快捷方式和应用图标切换。
 /// 它也负责监听应用的生命周期状态。
 library;
+
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -14,14 +15,15 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:battery_plus/battery_plus.dart';
-import '../../appbridgenew_platform_interface.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 import '../models/bridge_response.dart';
 import '../models/environment_info.dart';
 import '../models/version_info.dart';
 import 'base_module.dart';
 
 // 添加快捷方式回调
-typedef OnAddShortcutCallback = Future<BridgeResponse> Function(String title, String url);
+typedef OnAddShortcutCallback = Future<BridgeResponse> Function(
+    String title, String url);
 // 设置应用图标回调
 typedef OnAppIconCallback = Future<BridgeResponse> Function(String styleId);
 
@@ -210,7 +212,8 @@ class CoreModule extends BaseModule with WidgetsBindingObserver {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
       final connectivity = Connectivity();
-      final ConnectivityResult connectivityResult = await connectivity.checkConnectivity();
+      final ConnectivityResult connectivityResult =
+          await connectivity.checkConnectivity();
 
       String networkType = 'none';
       switch (connectivityResult) {
@@ -246,16 +249,18 @@ class CoreModule extends BaseModule with WidgetsBindingObserver {
         networkType: networkType,
         isDebug: kDebugMode,
         isEmulator: await _getIsEmulator(),
-        buildType: kReleaseMode ? 'release' : (kDebugMode ? 'debug' : 'profile'),
+        buildType:
+            kReleaseMode ? 'release' : (kDebugMode ? 'debug' : 'profile'),
         commitHash: null,
         featureFlags: [],
         appId: packageInfo.packageName,
         foreground: _isForeground,
         powerSave: await Battery().isInBatterySaveMode,
         vpnEnabled: await AppbridgenewPlatform.instance.isVpnEnabled() ?? false,
-        networkRestricted: await AppbridgenewPlatform.instance.isNetworkRestricted() ?? false,
+        networkRestricted:
+            await AppbridgenewPlatform.instance.isNetworkRestricted() ?? false,
       );
-  
+
       return BridgeResponse.success(envInfo.toJson());
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
@@ -280,7 +285,6 @@ class CoreModule extends BaseModule with WidgetsBindingObserver {
    * 获取可用方法列表
    */
   Future<BridgeResponse> _getCapabilities() async {
-
     return BridgeResponse.success(getAvailableActions());
   }
 

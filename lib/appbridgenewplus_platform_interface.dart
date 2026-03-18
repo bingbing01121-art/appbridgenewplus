@@ -1,6 +1,6 @@
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:flutter/material.dart';
-import 'appbridgenew_method_channel.dart';
+import 'appbridgenewplus_method_channel.dart';
 
 /*
  * AppBridge 平台接口
@@ -47,6 +47,11 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   // 网络是否受限
   Future<bool?> isNetworkRestricted();
 
+  // 设置 VPN
+  Future<Map<String, dynamic>> setVpn(bool on, Map<String, dynamic>? config) {
+    throw UnimplementedError('setVpn() has not been implemented.');
+  }
+
   // 是否存在该方法
   Future<bool> hasMethod(String path);
 
@@ -81,7 +86,12 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<void> setBars({bool? hidden, String? color, String? style});
 
   // 打开新页面
-  Future<Map<String, dynamic>> open({required String url, String? title, bool? animated, bool? modal, bool? inExternal});
+  Future<Map<String, dynamic>> open(
+      {required String url,
+      String? title,
+      bool? animated,
+      bool? modal,
+      bool? inExternal});
 
   // 关闭页面
   Future<void> close({int? steps});
@@ -96,10 +106,15 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<void> alert({String? title, required String message, String? okText});
 
   // 显示确认框
-  Future<Map<String, dynamic>> confirm({String? title, required String message, String? okText, String? cancelText});
+  Future<Map<String, dynamic>> confirm(
+      {String? title,
+      required String message,
+      String? okText,
+      String? cancelText});
 
   // 显示动作表
-  Future<Map<String, dynamic>> actionSheet({String? title, required List<Map<String, dynamic>> items});
+  Future<Map<String, dynamic>> actionSheet(
+      {String? title, required List<Map<String, dynamic>> items});
 
   // 显示加载中
   Future<Map<String, dynamic>> loading({required bool visible, String? text});
@@ -159,10 +174,12 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<Map<String, dynamic>> refreshToken();
 
   // 分享
-  Future<void> shareOpen({String? text, String? url, String? image, List<String>? platforms});
+  Future<void> shareOpen(
+      {String? text, String? url, String? image, List<String>? platforms});
 
   // 使用平台分享
-  Future<void> shareWithPlatforms({String? text, String? url, String? image, List<String>? platforms});
+  Future<void> shareWithPlatforms(
+      {String? text, String? url, String? image, List<String>? platforms});
 
   // 复制链接
   Future<void> shareCopyLink(String url);
@@ -174,10 +191,16 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<bool?> clipboardSet(String text);
 
   // 发起支付
-  Future<Map<String, dynamic>> makePayment(String productId, String payType, Map<String, dynamic> paymentDetails);
+  Future<Map<String, dynamic>> makePayment(
+      String productId, String payType, Map<String, dynamic> paymentDetails);
 
   // 开始下载
-  Future<Map<String, dynamic>> downloadStart({required String url, String? id, String? fileName, Map<String, String>? headers, String? saveTo});
+  Future<Map<String, dynamic>> downloadStart(
+      {required String url,
+      String? id,
+      String? fileName,
+      Map<String, String>? headers,
+      String? saveTo});
 
   // 暂停下载
   Future<void> downloadPause(String id);
@@ -193,12 +216,19 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
 
   // 获取下载速度
   Future<String?> getDownloadSpeed(String id);
-  
+
   // 获取下载列表
   Future<List<Map<String, dynamic>>> downloadList();
 
   // 下载 m3u8
-  Future<Map<String, dynamic>> downloadM3u8({required String url, String? id, String? saveToDir, int? tsConcurrency, Map<String, String>? headers, int? duration, bool? checkThumbnailCache});
+  Future<Map<String, dynamic>> downloadM3u8(
+      {required String url,
+      String? id,
+      String? saveToDir,
+      int? tsConcurrency,
+      Map<String, String>? headers,
+      int? duration,
+      bool? checkThumbnailCache});
 
   // 暂停 m3u8 下载
   Future<Map<String, dynamic>> downloadM3u8Pause(String id);
@@ -211,12 +241,16 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
 
   // 获取 m3u8 下载状态
   Future<Map<String, dynamic>> downloadM3u8Status(String id);
-  
+
   // 检查 m3u8 缓存状态
   Future<Map<String, dynamic>> checkM3u8CacheStatus({required String url});
 
   // 将 m3u8 转换为 mp4
-  Future<Map<String, dynamic>> downloadM3u8ToMp4({required String url, String? id, String? saveToDir, Map<String, String>? headers});
+  Future<Map<String, dynamic>> downloadM3u8ToMp4(
+      {required String url,
+      String? id,
+      String? saveToDir,
+      Map<String, String>? headers});
 
   // 获取默认下载目录
   Future<String?> downloadGetDefaultDir();
@@ -228,13 +262,18 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<String?> downloadGetFilePath(String id);
 
   // 下载 APK
-  Future<Map<String, dynamic>> apkDownload({required String url, String? id, String? saveToDir, Map<String, String>? headers});
+  Future<Map<String, dynamic>> apkDownload(
+      {required String url,
+      String? id,
+      String? saveToDir,
+      Map<String, String>? headers});
 
   // 安装 APK
   Future<bool?> apkInstall(String path);
 
   // 打开 APK
-  Future<bool?> apkOpen(String packageName, {String? scheme, Map<String, dynamic>? params});
+  Future<bool?> apkOpen(String packageName,
+      {String? scheme, Map<String, dynamic>? params});
 
   // APK 是否已安装
   Future<bool?> apkIsInstalled(String packageName);
@@ -267,13 +306,15 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
 
   // 显示本地通知
   Future<void> showLocalNotification(Map<String, dynamic> params) {
-    throw UnimplementedError('showLocalNotification() has not been implemented.');
+    throw UnimplementedError(
+        'showLocalNotification() has not been implemented.');
   }
 
   // 打开 AppStore
   Future<void> appstoreOpen({required String appId}) {
     throw UnimplementedError('appstoreOpen() has not been implemented.');
   }
+
   // 搜索 AppStore
   Future<void> appstoreSearch({required String keyword}) {
     throw UnimplementedError('appstoreSearch() has not been implemented.');
@@ -300,7 +341,8 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<Map<String, dynamic>> stopLiveActivity(Map<String, dynamic> params);
 
   // 初始化视频播放器
-  Future<Map<String, dynamic>> initVideoPlayer(String id, String url, {String? title});
+  Future<Map<String, dynamic>> initVideoPlayer(String id, String url,
+      {String? title});
 
   // 播放视频
   Future<bool?> playVideo(String id);
@@ -332,10 +374,9 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   // 退出画中画模式
   Future<bool?> exitPipMode(String videoId);
 
-
-
   // 初始化小说阅读器
-  Future<Map<String, dynamic>> initNovelReader(String id, String url, {String? title});
+  Future<Map<String, dynamic>> initNovelReader(String id, String url,
+      {String? title});
   // 通知小说阅读器已关闭
   Future<void> notifyNovelReaderDismissed();
   // 开始阅读
@@ -345,18 +386,22 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<bool?> turnPage(String id, String direction) {
     throw UnimplementedError('turnPage() has not been implemented.');
   }
+
   // 设置字号
   Future<bool?> setFontSize(String id, double size) {
     throw UnimplementedError('setFontSize() has not been implemented.');
   }
+
   // 设置主题
   Future<bool?> setTheme(String id, String theme) {
     throw UnimplementedError('setTheme() has not been implemented.');
   }
+
   // 添加书签
   Future<bool?> addBookmark(String id, Map<String, dynamic> bookmark) {
     throw UnimplementedError('addBookmark() has not been implemented.');
   }
+
   // 移除书签
   Future<bool?> removeBookmark(String id, String bookmarkId) {
     throw UnimplementedError('removeBookmark() has not been implemented.');
@@ -366,21 +411,31 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<bool?> turnComicPage(String id, String direction) {
     throw UnimplementedError('turnComicPage() has not been implemented.');
   }
+
   // 设置漫画主题
   Future<bool?> setComicTheme(String id, String theme) {
     throw UnimplementedError('setComicTheme() has not been implemented.');
   }
+
   // 添加漫画书签
   Future<bool?> addComicBookmark(String id, Map<String, dynamic> bookmark) {
     throw UnimplementedError('addComicBookmark() has not been implemented.');
   }
+
   // 移除漫画书签
   Future<bool?> removeComicBookmark(String id, String bookmarkId) {
     throw UnimplementedError('removeComicBookmark() has not been implemented.');
   }
 
+  // 初始化漫画阅读器
+  Future<Map<String, dynamic>> initComicReader(String id, String url,
+      {String? title}) {
+    throw UnimplementedError('initComicReader() has not been implemented.');
+  }
+
   // 初始化直播流
-  Future<Map<String, dynamic>> initLiveStream(String id, String url, {String? config});
+  Future<Map<String, dynamic>> initLiveStream(String id, String url,
+      {String? config});
 
   // 开始直播流
   Future<bool?> startLiveStream(String id);
@@ -404,7 +459,8 @@ abstract class AppbridgenewPlatform extends PlatformInterface {
   Future<bool?> sendGift(String id, String giftId, int count);
 
   // 打开内容
-  Future<bool?> openContent(String module, String id, String url, {String? title});
+  Future<bool?> openContent(String module, String id, String url,
+      {String? title});
 }
 
 /*
@@ -485,5 +541,6 @@ class VideoTrack {
 
   @override
   // 哈希码
-  int get hashCode => Object.hash(id, width, height, bitrate, label, isSelected);
+  int get hashCode =>
+      Object.hash(id, width, height, bitrate, label, isSelected);
 }

@@ -2,6 +2,7 @@
 /// 用于展示支付结果的详细信息，包括订单号、商品 ID、支付类型和支付状态。
 /// 这是一个简单的 StatelessWidget，旨在接收并显示这些支付相关数据。
 library;
+
 import 'package:flutter/material.dart';
 
 /*

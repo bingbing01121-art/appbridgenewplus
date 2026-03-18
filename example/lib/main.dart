@@ -1,15 +1,10 @@
 import 'dart:io';
 import 'dart:ui';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:appbridgenewplus/app_bridge_webview.dart';
 import 'package:http/http.dart' as http;
 import 'package:appbridgenewplus/webrtc_live/webrtc_config.dart';
-import 'package:appbridgenewplus/appbridgenew.dart';
-import 'package:appbridgenewplus/appbridgenew_platform_interface.dart';
-import 'package:appbridgenewplus/src/ui/video_player_page.dart';
-import 'package:appbridgenewplus/src/ui/novel_reader_page.dart';
-import 'package:appbridgenewplus/src/ui/comics_reader_page.dart';
-import 'package:appbridgenewplus/src/ui/post_reader_page.dart';
+import 'package:appbridgenewplus/appbridgenewplus.dart';
+import 'package:appbridgenewplus/appbridgenewplus_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -17,9 +12,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'dart:isolate';
 import 'downloader_io.dart';
-import 'package:appbridgenewplus/event_service.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
-import 'package:appbridgenewplus/src/models/bridge_response.dart';
 
 // 用于与下载器隔离区通信的接收端口
 final ReceivePort port = ReceivePort();
@@ -27,7 +20,7 @@ final ReceivePort port = ReceivePort();
 // 应用程序入口
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // 强制锁定竖屏
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -54,7 +47,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final _appbridgenewPlugin = Appbridgenew();
   String? _demoHtmlContent;
   String? _initialUrl;
-  DateTime? _lastPopTime;
   String? _currentDownloadTaskId;
   final Map<String, int> _retryAttempts = {};
   String? _pendingInstallApkPath;
@@ -62,7 +54,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   ThemeMode _themeMode = ThemeMode.system;
 
   String _currentAppBarTitle = 'AppBridgeH5 SDK 演示';
-  String? _currentAppBarSubtitle;
   bool _isAppBarVisible = true;
   late Color _currentAppBarBackgroundColor;
   late Color _currentAppBarForegroundColor;
@@ -96,6 +87,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             fontSize: (headlineSmall.fontSize ?? 24.0) - 3.0) ??
         const TextStyle(fontSize: 21.0, fontWeight: FontWeight.bold);
   }
+
   @override
   // 初始化状态，注册生命周期观察者和平台方法调用处理器。
   void initState() {
@@ -262,53 +254,58 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   Future<void> _requestPermissions() async {
-    print("DEBUG: _requestPermissions method started.");
+    debugPrint("DEBUG: _requestPermissions method started.");
     // 请求相机权限
-    print("DEBUG: Requesting Camera permission. Current status: ${await Permission.camera.status}");
+    debugPrint(
+        "DEBUG: Requesting Camera permission. Current status: ${await Permission.camera.status}");
     PermissionStatus cameraStatus = await Permission.camera.request();
     if (cameraStatus.isGranted) {
-      print("DEBUG: Camera permission granted");
+      debugPrint("DEBUG: Camera permission granted");
     } else if (cameraStatus.isDenied) {
-      print("DEBUG: Camera permission denied (first time)");
+      debugPrint("DEBUG: Camera permission denied (first time)");
       // 可选：显示对话框解释为何需要权限
     } else if (cameraStatus.isPermanentlyDenied) {
-      print("DEBUG: Camera permission permanently denied");
+      debugPrint("DEBUG: Camera permission permanently denied");
       openAppSettings(); // 打开应用程序设置供用户手动启用
     }
-    print("DEBUG: Camera permission final status: $cameraStatus");
+    debugPrint("DEBUG: Camera permission final status: $cameraStatus");
 
     // 请求麦克风权限
-    print("DEBUG: Requesting Microphone permission. Current status: ${await Permission.microphone.status}");
+    debugPrint(
+        "DEBUG: Requesting Microphone permission. Current status: ${await Permission.microphone.status}");
     PermissionStatus microphoneStatus = await Permission.microphone.request();
     if (microphoneStatus.isGranted) {
-      print("DEBUG: Microphone microphoneStatus granted");
+      debugPrint("DEBUG: Microphone microphoneStatus granted");
     } else if (microphoneStatus.isDenied) {
-      print("DEBUG: Microphone microphoneStatus denied (first time)");
+      debugPrint("DEBUG: Microphone microphoneStatus denied (first time)");
     } else if (microphoneStatus.isPermanentlyDenied) {
-      print("DEBUG: Microphone microphoneStatus permanently denied");
+      debugPrint("DEBUG: Microphone microphoneStatus permanently denied");
       openAppSettings(); // 打开应用程序设置供用户手动启用
     }
-    print("DEBUG: Microphone permission final status: $microphoneStatus");
+    debugPrint("DEBUG: Microphone permission final status: $microphoneStatus");
 
     // 请求蓝牙连接权限（用于直播模块）
-    print("DEBUG: Requesting BluetoothConnect permission. Current status: ${await Permission.bluetoothConnect.status}");
-    PermissionStatus bluetoothStatus = await Permission.bluetoothConnect.request();
+    debugPrint(
+        "DEBUG: Requesting BluetoothConnect permission. Current status: ${await Permission.bluetoothConnect.status}");
+    PermissionStatus bluetoothStatus =
+        await Permission.bluetoothConnect.request();
     if (bluetoothStatus.isGranted) {
-      print("DEBUG: BluetoothConnect permission granted");
+      debugPrint("DEBUG: BluetoothConnect permission granted");
     } else if (bluetoothStatus.isDenied) {
-      print("DEBUG: BluetoothConnect permission denied");
+      debugPrint("DEBUG: BluetoothConnect permission denied");
     } else if (bluetoothStatus.isPermanentlyDenied) {
-      print("DEBUG: BluetoothConnect permission permanently denied");
+      debugPrint("DEBUG: BluetoothConnect permission permanently denied");
     }
 
     // --- 诊断：打印 Info.plist 条目 ---
     try {
       final PackageInfo packageInfo = await PackageInfo.fromPlatform();
-      print("APP_VERSION:${packageInfo.version}+${packageInfo.buildNumber}");
+      debugPrint(
+          "APP_VERSION:${packageInfo.version}+${packageInfo.buildNumber}");
     } catch (e) {
-      print("Error getting PackageInfo or Info.plist entries: $e");
+      debugPrint("Error getting PackageInfo or Info.plist entries: $e");
     }
-    print("DEBUG: _requestPermissions method finished.");
+    debugPrint("DEBUG: _requestPermissions method finished.");
   }
 
   @override
@@ -452,18 +449,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     });
 
     try {
-      final response = await _appbridgenewPlugin.callModuleMethod(
+      await _appbridgenewPlugin.callModuleMethod(
           'core.has', {'path': 'core.getVersion'}); // 测试 core.getVersion 方法是否存在
-      final response2 = await _appbridgenewPlugin.callModuleMethod(
+      await _appbridgenewPlugin.callModuleMethod(
           'core.has', {'path': 'non.existent.method'}); // 测试 一个不存在的方法
-    } catch (e) {}
+    } catch (e) {
+      // debugPrint('Module method test failed: $e');
+    }
 
     _appbridgenewPlugin.initialize(
       onNavSetTitle: (title, subtitle) {
         if (mounted) {
           setState(() {
             _currentAppBarTitle = title;
-            _currentAppBarSubtitle = subtitle;
           });
         }
       },
@@ -708,16 +706,18 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         try {
           String version = '1.1.1';
           String releaseNotes = '更新内容：\n修复了一些已知问题;\n优化了用户体验。';
-          String downloadUrl = 'https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk';
+          String downloadUrl =
+              'https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk';
           bool hasUpdate = true;
 
           // 针对 iOS 的处理逻辑
           if (Platform.isIOS) {
-            final iosInfo = await _appbridgenewPlugin.checkUpdate();
+            await _appbridgenewPlugin.checkUpdate();
             // 生产环境下这里应该从服务器获取最新版本并与 iosInfo['currentVersion'] 比较
             version = '1.1.5'; // 假设服务器最新版本
             // 提示：正式发布时请替换为你的真实 App ID
-            downloadUrl = 'https://apps.apple.com/app/id414478124'; // 示例：微信的 AppStore 链接
+            downloadUrl =
+                'https://apps.apple.com/app/id414478124'; // 示例：微信的 AppStore 链接
           }
 
           final userAction = await showDialog<String>(
@@ -806,8 +806,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 const SnackBar(content: Text('正在为您跳转至 App Store...')));
             return BridgeResponse.success(true);
           } catch (e) {
-            ScaffoldMessenger.of(currentContext).showSnackBar(
-                SnackBar(content: Text('跳转失败: ${e.toString()}')));
+            ScaffoldMessenger.of(currentContext)
+                .showSnackBar(SnackBar(content: Text('跳转失败: ${e.toString()}')));
             return BridgeResponse.error(-1, 'Failed to open App Store URL: $e');
           }
         }
@@ -1009,7 +1009,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         return BridgeResponse.success(initiationSuccess);
       },
     );
-    // _runAllApiTests();
   }
 
   @override
@@ -1132,8 +1131,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     try {
       const String signalingServerUrl = WebRTCConfig.signalingServerUrl;
       final String httpUrl = '${signalingServerUrl
-          .replaceFirst('wss://', 'https://')
-          .replaceFirst('ws://', 'http://')}/ping';
+              .replaceFirst('wss://', 'https://')
+              .replaceFirst('ws://', 'http://')}/ping';
       debugPrint('🔥 程序启动：正在预热信令服务器以唤醒冷启动: $httpUrl');
       // 发起一个简单的 GET 请求，无需等待结果
       http

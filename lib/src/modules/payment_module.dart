@@ -3,9 +3,10 @@
 /// 允许 H5 页面发起支付请求，并处理支付类型和产品 ID。
 /// 它通过调用 `AppbridgenewPlatform.instance` 提供的方法来与原生平台进行通信。
 library;
+
 import 'base_module.dart';
 import '../models/bridge_response.dart';
-import '../../appbridgenew_platform_interface.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 import 'package:flutter/material.dart';
 
 /*
@@ -49,11 +50,11 @@ class PaymentModule extends BaseModule {
         return BridgeResponse.error(400, '需要 productId 和 payType');
       }
 
-      final Map<String, dynamic> result = await AppbridgenewPlatform.instance.makePayment(productId, payType, paymentDetails);
-  
+      final Map<String, dynamic> result = await AppbridgenewPlatform.instance
+          .makePayment(productId, payType, paymentDetails);
+
       return BridgeResponse.success(result);
     } catch (e) {
-  
       return BridgeResponse.error(-1, e.toString());
     }
   }

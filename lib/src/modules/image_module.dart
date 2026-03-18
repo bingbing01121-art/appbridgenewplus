@@ -3,6 +3,7 @@
 /// 允许 H5 页面从设备的相册中选择图片，或通过相机拍摄新照片。
 /// 它利用 `image_picker` 插件实现这些功能，并处理相关的权限和错误。
 library;
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
@@ -42,7 +43,8 @@ class ImageModule extends BaseModule {
   /*
    * 从相册选择图片
    */
-  Future<BridgeResponse> _pickImageFromGallery(Map<String, dynamic> params) async {
+  Future<BridgeResponse> _pickImageFromGallery(
+      Map<String, dynamic> params) async {
     try {
       const ImageSource source = ImageSource.gallery;
       final double? maxWidth = (params['maxWidth'] as num?)?.toDouble();
@@ -68,8 +70,7 @@ class ImageModule extends BaseModule {
       }
     } on PlatformException catch (e) {
       if (e.code == 'photo_access_denied' || e.code == 'camera_access_denied') {
-        return BridgeResponse.error(
-            2, '权限被拒绝: 请授予照片/相机访问权限。');
+        return BridgeResponse.error(2, '权限被拒绝: 请授予照片/相机访问权限。');
       }
       return BridgeResponse.error(-1, '选择图片失败: ${e.message}');
     } catch (e) {
@@ -80,7 +81,8 @@ class ImageModule extends BaseModule {
   /*
    * 从相机拍照
    */
-  Future<BridgeResponse> _takePhotoFromCamera(Map<String, dynamic> params) async {
+  Future<BridgeResponse> _takePhotoFromCamera(
+      Map<String, dynamic> params) async {
     try {
       const ImageSource source = ImageSource.camera;
       final double? maxWidth = (params['maxWidth'] as num?)?.toDouble();
@@ -106,8 +108,7 @@ class ImageModule extends BaseModule {
       }
     } on PlatformException catch (e) {
       if (e.code == 'camera_access_denied' || e.code == 'photo_access_denied') {
-        return BridgeResponse.error(
-            2, '权限被拒绝: 请授予相机/照片访问权限。');
+        return BridgeResponse.error(2, '权限被拒绝: 请授予相机/照片访问权限。');
       }
       return BridgeResponse.error(-1, '拍照失败: ${e.message}');
     } catch (e) {

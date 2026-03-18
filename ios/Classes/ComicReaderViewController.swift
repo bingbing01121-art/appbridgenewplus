@@ -1,11 +1,8 @@
 import UIKit
 import Flutter
 
-//
 //  ComicReaderViewController.swift
 //  appbridgenewplus
-//
-//  Created by Appbridgenew on 2024/7/1.
 //  此文件是漫画阅读器的 UIViewController，用于演示通过 AppBridge 插件与 Flutter 进行交互。
 //  它模拟了漫画内容的显示、收藏、翻页、主题切换、添加书签和错误模拟功能，并通过事件与 Flutter 通信。
 //

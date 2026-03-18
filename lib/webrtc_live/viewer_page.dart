@@ -4,10 +4,11 @@
 /// 此外，它还提供了观众的昵称管理、房间列表显示、密码验证、
 /// 弹幕显示、聊天互动以及接收主播的踢人或禁言通知等功能。
 library;
+
 import 'dart:async';
 import 'gift_animation_widget.dart';
 import 'heart_animation_widget.dart';
-import '../appbridgenew.dart';
+import '../appbridgenewplus.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:appbridgenewplus/webrtc_live/danmaku_view.dart';
@@ -54,16 +55,6 @@ class _ViewerPageState extends State<ViewerPage> {
   // RTCDataChannel 实例
   RTCDataChannel? _dataChannel;
 
-  // PeerConnection 重连尝试次数
-  int _peerConnectionReconnectAttempts = 0;
-
-  // PeerConnection 最大重连尝试次数
-  static const int _maxPeerConnectionReconnectAttempts = 10;
-
-  // PeerConnection 重连基础延迟
-  static const Duration _peerConnectionReconnectBaseDelay =
-      Duration(seconds: 3);
-
   // 连接状态消息
   String _connectionStatusMessage = '';
 
@@ -102,9 +93,6 @@ class _ViewerPageState extends State<ViewerPage> {
 
   // 信令重连基础延迟
   static const Duration _signalingReconnectBaseDelay = Duration(seconds: 2);
-
-  // PeerConnection 重连标志
-  bool _isAttemptingPeerReconnect = false;
 
   // 聊天输入控制器
   final TextEditingController _chatInputController = TextEditingController();
@@ -210,13 +198,13 @@ class _ViewerPageState extends State<ViewerPage> {
     _log('🔴 _ViewerPageState dispose called.');
     // 恢复自动息屏
     _appbridgenewPlugin.stopLiveStream(_selectedRoomId ?? "viewer");
-    
+
     // 1. 获取并停止远程流的所有轨道
     final remoteStream = _remoteRenderer.srcObject;
     remoteStream?.getTracks().forEach((track) {
       track.stop();
     });
-    
+
     // 2. 解绑渲染器并释放
     _remoteRenderer.srcObject = null;
     _remoteRenderer.dispose();
@@ -226,7 +214,7 @@ class _ViewerPageState extends State<ViewerPage> {
     _peerConnection = null;
     _channel?.sink.close();
     _dataChannel?.close();
-    
+
     _chatInputController.dispose();
     _chatInputFocusNode.dispose();
     _chatCooldownTimer?.cancel();
@@ -376,14 +364,17 @@ class _ViewerPageState extends State<ViewerPage> {
       });
       _channel?.stream.listen(
         (message) {
+          if (!mounted) return;
           _log('📩 收到原始信令消息: $message');
           _handleSignalingMessage(jsonDecode(message));
         },
         onDone: () {
+          if (!mounted) return;
           _log('🔌 WebSocket 连接已关闭。');
           _reconnectSignaling();
         },
         onError: (error) {
+          if (!mounted) return;
           _log('❌ WebSocket 连接错误: $error');
           _appbridgenewPlugin
               .emitEvent('live.error', {'message': error.toString()});
@@ -588,9 +579,11 @@ class _ViewerPageState extends State<ViewerPage> {
         _log('📋 收到房间列表。');
         setState(() {
           // 过滤掉 isReconnecting 为 true 的房间，确保只显示活跃直播间
-          final allRooms = List<Map<String, dynamic>>.from(payload['rooms'] ?? []);
+          final allRooms =
+              List<Map<String, dynamic>>.from(payload['rooms'] ?? []);
           _availableRooms = allRooms.where((room) {
-            final isReconnecting = room['isReconnecting'] == true || room['status'] == 'reconnecting';
+            final isReconnecting = room['isReconnecting'] == true ||
+                room['status'] == 'reconnecting';
             return !isReconnecting;
           }).toList();
           _isFetchingRooms = false;
@@ -604,8 +597,9 @@ class _ViewerPageState extends State<ViewerPage> {
       case 'joined-room':
         _log('🚪 成功加入房间: ${payload['roomId']}');
         // 观众加入房间成功，触发 iOS 禁止息屏逻辑
-        _appbridgenewPlugin.initLiveStream(payload['roomId'], _signalingServerUrl);
-        
+        _appbridgenewPlugin.initLiveStream(
+            payload['roomId'], _signalingServerUrl);
+
         _appbridgenewPlugin.emitEvent('live.audience.join', {
           'viewerId': _persistentId,
           'username': _username,
@@ -646,7 +640,7 @@ class _ViewerPageState extends State<ViewerPage> {
         _dataChannel?.close();
         _dataChannel = null;
         _remoteRenderer.srcObject = null;
-        
+
         setState(() {
           _broadcasterId = payload['broadcasterId'];
         });
@@ -660,7 +654,7 @@ class _ViewerPageState extends State<ViewerPage> {
           'reason': 'room-closed',
           'roomId': _selectedRoomId
         });
-        
+
         // 显示直播间关闭提示
         setState(() {
           _isBroadcasterReconnecting = false; // 取消重连提示
@@ -694,8 +688,6 @@ class _ViewerPageState extends State<ViewerPage> {
         _peerConnection = null;
         _dataChannel?.close();
         setState(() {
-          _isAttemptingPeerReconnect = false;
-          _peerConnectionReconnectAttempts = 0;
           _isAttemptingSignalingReconnect = false;
           _signalingReconnectAttempts = 0;
         });
@@ -926,7 +918,7 @@ class _ViewerPageState extends State<ViewerPage> {
     var answer = await _peerConnection!.createAnswer();
     answer.sdp = _setCodecPreferences(answer.sdp!, 'VP8');
     // 限制观众接收码率为 800kbps，降低服务器压力
-    answer.sdp = _setBandwidthLimit(answer.sdp!, 800); 
+    answer.sdp = _setBandwidthLimit(answer.sdp!, 800);
     await _peerConnection!.setLocalDescription(answer);
     _log('⬆️ 将 Answer 发送给信令服务器...');
     _sendMessage({
@@ -940,7 +932,6 @@ class _ViewerPageState extends State<ViewerPage> {
    */
   String _setCodecPreferences(String sdp, String codec) {
     List<String> sdpLines = sdp.split('\r\n');
-    List<String> mLines = [];
     String? mediaType;
     int? payloadTypeForCodec;
     for (int i = 0; i < sdpLines.length; i++) {
@@ -989,7 +980,7 @@ class _ViewerPageState extends State<ViewerPage> {
       // 1. 设置带宽限制 (b=AS:xxx)
       lines.insert(mVideoIndex + 1, 'b=AS:$bitrateKbps');
       lines.insert(mVideoIndex + 2, 'b=TIAS:${bitrateKbps * 1000}');
-      
+
       // 2. 注入播放延迟参数 (playout-delay: min max)
       // 这里的 5000 表示 5 秒延迟，旨在提供类似“缓存”的效果以应对抖动，减轻服务器压力
       lines.insert(mVideoIndex + 3, 'a=playout-delay:5000 5000');
@@ -1271,15 +1262,6 @@ class _ViewerPageState extends State<ViewerPage> {
   }
 
   /*
-   * 重新加入直播流
-   */
-  void _rejoinStream() {
-    _log('🔄 尝试重新加入直播间...');
-    _resetForNewRoomSelection();
-    _connectToSignalingServer();
-  }
-
-  /*
    * 重置房间选择状态
    */
   void _resetForNewRoomSelection() {
@@ -1288,15 +1270,13 @@ class _ViewerPageState extends State<ViewerPage> {
     if (_selectedRoomId != null) {
       _appbridgenewPlugin.stopLiveStream(_selectedRoomId!);
     }
-    
+
     _peerConnection?.close();
     _peerConnection = null;
     _dataChannel?.close();
     _broadcasterId = null;
     _remoteRenderer.srcObject = null;
     setState(() {
-      _isAttemptingPeerReconnect = false;
-      _peerConnectionReconnectAttempts = 0;
       _isAttemptingSignalingReconnect = false;
       _signalingReconnectAttempts = 0;
       _isRoomClosed = false;
@@ -1304,7 +1284,6 @@ class _ViewerPageState extends State<ViewerPage> {
     _selectedRoomId = null;
     _availableRooms.clear();
     _viewerList.clear();
-    setState(() {});
   }
 
   /*
@@ -1848,7 +1827,8 @@ class _ViewerPageState extends State<ViewerPage> {
                           SizedBox(height: 20),
                           Text(
                             '主播网络不稳定，正在尝试重连...',
-                            style: TextStyle(color: Colors.white, fontSize: 16.0),
+                            style:
+                                TextStyle(color: Colors.white, fontSize: 16.0),
                           ),
                         ],
                       ),
@@ -1876,7 +1856,8 @@ class _ViewerPageState extends State<ViewerPage> {
                           SizedBox(height: 10),
                           Text(
                             '两秒后退出观众页面',
-                            style: TextStyle(color: Colors.white70, fontSize: 14.0),
+                            style: TextStyle(
+                                color: Colors.white70, fontSize: 14.0),
                           ),
                         ],
                       ),
@@ -1958,10 +1939,11 @@ class _ViewerPageState extends State<ViewerPage> {
                           _connectionStatusMessage.isEmpty
                               ? '暂无直播房间，请等待...'
                               : _connectionStatusMessage,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                           textAlign: TextAlign.center,
                         ),
                         if (!_isAttemptingSignalingReconnect &&

@@ -3,10 +3,11 @@
 /// 包括打开视频播放器、播放、暂停、快进/快退、停止、设置音量和设置播放速率。
 /// 它通过 `AppbridgenewPlatform.instance` 调用原生平台方法来实现这些功能。
 library;
+
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';
-import '../../appbridgenew_platform_interface.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 
 /*
  * 视频模块实现
@@ -67,7 +68,8 @@ class VideoModule extends BaseModule {
     }
 
     try {
-      final result = await AppbridgenewPlatform.instance.initVideoPlayer(id, url, title: title);
+      final result = await AppbridgenewPlatform.instance
+          .initVideoPlayer(id, url, title: title);
       return BridgeResponse.success(result);
     } catch (e) {
       return BridgeResponse.error(-1, '打开视频失败: $e');
@@ -116,7 +118,8 @@ class VideoModule extends BaseModule {
       return BridgeResponse.error(-1, '快进/快退视频需要视频 ID 和时间（毫秒）。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.seekVideo(id, positionMs);
+      final result =
+          await AppbridgenewPlatform.instance.seekVideo(id, positionMs);
       super.emitEvent(
         'player.seek',
         {
@@ -180,7 +183,8 @@ class VideoModule extends BaseModule {
       return BridgeResponse.error(-1, '设置播放速率需要视频 ID 和速率。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.setPlaybackRate(id, rate);
+      final result =
+          await AppbridgenewPlatform.instance.setPlaybackRate(id, rate);
       super.emitEvent(
         'player.rate.change',
         {

@@ -1,7 +1,7 @@
 name: appbridgenewplus_example
 description: "Demonstrates how to use the appbridgenewplus plugin."
 publish_to: 'none'
-version: 1.0.0
+version: 1.0.1
 
 environment:
   sdk: '>=3.4.3 <4.0.0'
@@ -9,9 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
-  appbridgenewplus:
-    path: ../
 
   cupertino_icons: ^1.0.6
 
@@ -29,6 +26,7 @@ dependencies:
 
   url_launcher: any
   permission_handler: any
+  appbridgenewplus: any
 dev_dependencies:
   integration_test:
     sdk: flutter
@@ -42,6 +40,15 @@ dev_dependencies:
 # dependency_overrides:
 #  android_id: 0.4.0
 
-  appbridgenew_example: any
+  appbridgenewplus: any
+dependency_overrides:
+  collection: 1.18.0
+  battery_plus: ^5.0.0
+  screen_brightness: ^1.0.1
+  screen_brightness_platform_interface: ^1.0.1
+  screen_brightness_android: ^1.0.1
+  appbridgenewplus:
+    path: ../
+
 flutter:
-    uses-material-design: true
+  uses-material-design: true

@@ -1,14 +1,10 @@
 import UIKit
 import Flutter
 
-//
 //  NovelReaderViewController.swift
 //  appbridgenewplus
-//
-//  Created by Appbridgenew on 2024/7/1.
 //  此文件是小说阅读器的 UIViewController，用于演示通过 AppBridge 插件与 Flutter 进行交互。
 //  它模拟了小说内容的显示、收藏、翻页、字体调整、主题切换、添加书签、更新进度、TTS 功能和错误模拟，并通过事件与 Flutter 通信。
-//
 
 class NovelReaderViewController: UIViewController {
 

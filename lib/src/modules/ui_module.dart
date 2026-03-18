@@ -4,13 +4,13 @@
 /// 加载指示器，以及触发触觉反馈和获取安全区域信息。
 /// 它封装了 Flutter 原生 UI 组件的调用。
 library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'base_module.dart';
-import '../models/bridge_response.dart';
-import '../../appbridgenew.dart';
+import '../../appbridgenewplus.dart';
 
 /*
  * UI模块实现
@@ -78,7 +78,8 @@ class UIModule extends BaseModule {
       final int durationSeconds = (durationMs ?? 2000) ~/ 1000;
       Fluttertoast.showToast(
         msg: text,
-        toastLength: durationSeconds <= 2 ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG,
+        toastLength:
+            durationSeconds <= 2 ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
         timeInSecForIosWeb: durationSeconds,
         backgroundColor: Colors.black54,
@@ -105,8 +106,7 @@ class UIModule extends BaseModule {
         textColor: Colors.white,
         fontSize: 16.0,
       );
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   /*
@@ -120,8 +120,7 @@ class UIModule extends BaseModule {
 
       final currentContext = Appbridgenew().mainContext;
       if (currentContext == null) {
-        return BridgeResponse.error(
-            -1, '没有可用于 UI 操作的有效 BuildContext。');
+        return BridgeResponse.error(-1, '没有可用于 UI 操作的有效 BuildContext。');
       }
 
       await showDialog<void>(
@@ -159,8 +158,7 @@ class UIModule extends BaseModule {
 
       final currentContext = Appbridgenew().mainContext;
       if (currentContext == null) {
-        return BridgeResponse.error(
-            -1, '没有可用于 UI 操作的有效 BuildContext。');
+        return BridgeResponse.error(-1, '没有可用于 UI 操作的有效 BuildContext。');
       }
 
       final bool? result = await showDialog<bool>(
@@ -202,8 +200,7 @@ class UIModule extends BaseModule {
 
       final currentContext = Appbridgenew().mainContext;
       if (currentContext == null) {
-        return BridgeResponse.error(
-            -1, '没有可用于 UI 操作的有效 BuildContext。');
+        return BridgeResponse.error(-1, '没有可用于 UI 操作的有效 BuildContext。');
       }
 
       final String? selectedId = await showModalBottomSheet<String>(
@@ -223,14 +220,16 @@ class UIModule extends BaseModule {
                   ),
                 ...items.map<Widget>((item) {
                   IconData? iconData;
-                  if (item['icon'] != null && _iconMap.containsKey(item['icon'])) {
+                  if (item['icon'] != null &&
+                      _iconMap.containsKey(item['icon'])) {
                     iconData = _iconMap[item['icon']];
                   }
 
                   return ListTile(
                     leading: iconData != null ? Icon(iconData) : null,
                     title: Text(item['text'].toString()),
-                    onTap: () => Navigator.of(sheetContext).pop(item['id'].toString()),
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(item['id'].toString()),
                   );
                 }),
                 ListTile(
@@ -273,8 +272,7 @@ class UIModule extends BaseModule {
 
       final currentContext = Appbridgenew().mainContext;
       if (currentContext == null) {
-        return BridgeResponse.error(
-            -1, '没有可用于 UI 操作的有效 BuildContext。');
+        return BridgeResponse.error(-1, '没有可用于 UI 操作的有效 BuildContext。');
       }
 
       if (visible) {
@@ -344,7 +342,8 @@ class UIModule extends BaseModule {
         ''';
         _loadingOverlays[currentLoadingId] = overlayEntry;
 
-        return BridgeResponse.success({'id': currentLoadingId, 'cancel': cancelJs});
+        return BridgeResponse.success(
+            {'id': currentLoadingId, 'cancel': cancelJs});
       } else {
         if (id != null && _loadingOverlays.containsKey(id)) {
           _loadingOverlays[id]?.remove();
@@ -367,7 +366,7 @@ class UIModule extends BaseModule {
   Future<BridgeResponse> _haptics(Map<String, dynamic> params) async {
     try {
       final style = params['style'] as String? ?? 'light';
-  
+
       switch (style) {
         case 'light':
           HapticFeedback.lightImpact();
@@ -395,8 +394,7 @@ class UIModule extends BaseModule {
     try {
       final context = Appbridgenew().mainContext;
       if (context == null) {
-        return BridgeResponse.error(
-            -1, '没有可用于 UI 操作的有效 BuildContext。');
+        return BridgeResponse.error(-1, '没有可用于 UI 操作的有效 BuildContext。');
       }
       final padding = MediaQuery.of(context).padding;
       final safeArea = {

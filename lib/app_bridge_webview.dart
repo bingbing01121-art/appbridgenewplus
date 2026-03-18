@@ -1,4 +1,4 @@
-import 'package:appbridgenewplus/appbridgenew.dart';
+import 'package:appbridgenewplus/appbridgenewplus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -25,12 +25,11 @@ class AppBridgeWebView extends StatefulWidget {
   });
 
   // WebView 创建完成后的回调函数
-  final Function(WebViewController controller)?
-      onWebViewCreated;
-  
+  final Function(WebViewController controller)? onWebViewCreated;
+
   // 初始加载的 URL
   final String? initialUrl;
-  
+
   // 页面开始加载时的回调函数
   final Function(String url)? onPageStarted;
 
@@ -55,7 +54,6 @@ class AppBridgeWebView extends StatefulWidget {
  * AppBridgeWebView 的状态管理类
  */
 class _AppBridgeWebViewState extends State<AppBridgeWebView> {
-
   // WebView 控制器
   late final WebViewController _controller;
 
@@ -68,7 +66,8 @@ class _AppBridgeWebViewState extends State<AppBridgeWebView> {
 
     _loadAppBridgeJsAsset();
 
-    const PlatformWebViewControllerCreationParams params = PlatformWebViewControllerCreationParams();
+    const PlatformWebViewControllerCreationParams params =
+        PlatformWebViewControllerCreationParams();
 
     final WebViewController controller =
         WebViewController.fromPlatformCreationParams(params);
@@ -79,28 +78,29 @@ class _AppBridgeWebViewState extends State<AppBridgeWebView> {
         ..setBackgroundColor(const Color(0x00000000))
         ..setNavigationDelegate(
           NavigationDelegate(
-            onProgress: (int progress) {
-          
-            },
+            onProgress: (int progress) {},
             onPageStarted: widget.onPageStarted,
             onPageFinished: (String url) async {
-              print('WebView: Page finished loading: $url');
+              debugPrint('WebView: Page finished loading: $url');
               if (_appBridgeJs.isNotEmpty) {
-                print('WebView: Injecting _appBridgeJs...');
+                debugPrint('WebView: Injecting _appBridgeJs...');
                 await _controller.runJavaScript(_appBridgeJs);
-                print('WebView: Injected _appBridgeJs. Checking for triggerInitSDK...');
-                final isSDKReady = await _controller
-                    .runJavaScriptReturningResult("window.AppBridge && typeof window.AppBridge.triggerInitSDK === 'function'");
-                print('WebView: isSDKReady check result: $isSDKReady');
+                debugPrint(
+                    'WebView: Injected _appBridgeJs. Checking for triggerInitSDK...');
+                final isSDKReady = await _controller.runJavaScriptReturningResult(
+                    "window.AppBridge && typeof window.AppBridge.triggerInitSDK === 'function'");
+                debugPrint('WebView: isSDKReady check result: $isSDKReady');
                 if (isSDKReady == true) {
-                  print('WebView: Calling AppBridge.triggerInitSDK()...');
-                  await _controller.runJavaScript("AppBridge.triggerInitSDK();");
-                  print('WebView: AppBridge.triggerInitSDK() called.');
+                  debugPrint('WebView: Calling AppBridge.triggerInitSDK()...');
+                  await _controller
+                      .runJavaScript("AppBridge.triggerInitSDK();");
+                  debugPrint('WebView: AppBridge.triggerInitSDK() called.');
                 } else {
-                  print('WebView: AppBridge.triggerInitSDK is NOT ready or not found.');
+                  debugPrint(
+                      'WebView: AppBridge.triggerInitSDK is NOT ready or not found.');
                 }
               } else {
-                print('WebView: _appBridgeJs is empty, not injecting.');
+                debugPrint('WebView: _appBridgeJs is empty, not injecting.');
               }
               if (widget.onPageFinished != null) {
                 widget.onPageFinished!(url);
@@ -109,10 +109,9 @@ class _AppBridgeWebViewState extends State<AppBridgeWebView> {
             onWebResourceError: widget.onWebResourceError,
             onNavigationRequest: (NavigationRequest request) {
               if (request.url.startsWith('https://www.youtube.com/')) {
-            
                 return NavigationDecision.prevent;
               }
-          
+
               return NavigationDecision.navigate;
             },
           ),
@@ -139,11 +138,9 @@ class _AppBridgeWebViewState extends State<AppBridgeWebView> {
    */
   Future<void> _loadAppBridgeJsAsset() async {
     try {
-      _appBridgeJs = await rootBundle.loadString('packages/appbridgenewplus/assets/app_bridge.js');
-  
-    } catch (e) {
-  
-    }
+      _appBridgeJs = await rootBundle
+          .loadString('packages/appbridgenewplus/assets/app_bridge.js');
+    } catch (e) {}
   }
 
   @override
@@ -169,7 +166,6 @@ class _AppBridgeWebViewState extends State<AppBridgeWebView> {
         await _controller.loadRequest(Uri.parse(widget.initialUrl!));
       }
     } else {
-  
       await _controller.loadRequest(Uri.parse('google.com'));
     }
   }

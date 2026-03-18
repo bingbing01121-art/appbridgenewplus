@@ -4,6 +4,7 @@
 /// 以及单个弹幕从屏幕一侧滚动到另一侧的动画逻辑 [_DanmakuItem]。
 /// 弹幕通过泳道管理机制确保不重叠。
 library;
+
 import 'dart:math';
 import 'package:flutter/material.dart';
 
@@ -70,8 +71,7 @@ class DanmakuOverlayState extends State<DanmakuOverlay> {
   // 随机数生成器
   final Random _random = Random();
   // 可用弹幕泳道
-  final List<int> _availableLanes =
-      List.generate(10, (index) => index);
+  final List<int> _availableLanes = List.generate(10, (index) => index);
   // 泳道状态
   final Map<int, DanmakuMessage> _laneStatus = {};
 
@@ -272,7 +272,6 @@ class _DanmakuItemState extends State<_DanmakuItem>
         padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
         decoration: BoxDecoration(
           color: Colors.blue.withOpacity(0.3),
-
           borderRadius: BorderRadius.circular(20.0),
         ),
         child: RichText(

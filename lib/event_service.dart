@@ -2,6 +2,7 @@
 /// 采用单例模式设计，主要用于广播和监听应用内的各种事件，
 /// 尤其是在此上下文中，它被用于日志记录和通知功能。
 library;
+
 import 'dart:async';
 
 /*
@@ -21,7 +22,8 @@ class EventService {
   factory EventService() => _instance;
 
   // 一个广播 StreamController，允许多个监听器监听日志消息。
-  final StreamController<String> _logController = StreamController<String>.broadcast();
+  final StreamController<String> _logController =
+      StreamController<String>.broadcast();
 
   // 小部件可以收听新日志消息的公共流。
   Stream<String> get logStream => _logController.stream;

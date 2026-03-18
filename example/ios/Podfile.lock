@@ -172,7 +172,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   app_installer: 087516293c5a0a1ad15f8c021f9a947e23e2dacf
   appbridgenewplus: 4cb4a5dd8afcc0b9b6df43e90ff10ee012591e96
-  battery_plus: b42253f6d2dde71712f8c36fef456d99121c5977
+  battery_plus: 1f754123913841c027a12384d25b1463d113aae7
   connectivity_plus: 8443422d4c5a53dee0d50779ec5dbcda1071251e
   device_info_plus: 21fcca2080fbcd348be798aa36c3e5ed849eefbe
   ffmpeg-kit-ios-full: 2da77324b0e9fb007195ab6661f64be4cf31dc12
@@ -192,7 +192,7 @@ SPEC CHECKSUMS:
   path_provider_foundation: 080d55be775b7414fd5a5ef3ac137b97b097e564
   permission_handler_apple: 3787117e48f80715ff04a3830ca039283d6a4f29
   ReachabilitySwift: 32793e867593cfc1177f5d16491e3a197d2fccda
-  screen_brightness_ios: 9953fd7da5bd480f1a93990daeec2eb42d4f3b52
+  screen_brightness_ios: 28c5fbdb40634de44f86025d84470158ad4df48c
   share_plus: de6030e33b4e106470e09322d87cf2a4258d2d1d
   shared_preferences_foundation: 9e1978ff2562383bd5676f64ec4e9aa8fa06a6f7
   uni_links: ed8c961e47ed9ce42b6d91e1de8049e38a4b3152
@@ -202,6 +202,6 @@ SPEC CHECKSUMS:
   WebRTC-SDK: c24d2a6c9f571f2ed42297cb8ffba9557093142b
   webview_flutter_wkwebview: 45a041c7831641076618876de3ba75c712860c6b
 
-PODFILE CHECKSUM: 93182de8eb56bbe53926ad4b1ff8b0313924f3d0
+PODFILE CHECKSUM: b6e24c0acc6f659fe20b34ac67978640e1abc105
 
 COCOAPODS: 1.16.2

@@ -4,11 +4,11 @@
 /// 如翻页、设置字体大小、设置主题、添加和删除书签等。
 /// 这些操作在 Flutter 侧通常会委托给 `NovelReaderPage` 进行处理。
 library;
+
 import 'package:flutter/material.dart';
 import 'base_module.dart';
-import '../models/bridge_response.dart';
-import '../../appbridgenew_platform_interface.dart';
-import '../../appbridgenew.dart';
+import '../../appbridgenewplus_platform_interface.dart';
+import '../../appbridgenewplus.dart';
 
 /*
  * 小说模块实现
@@ -67,7 +67,8 @@ class NovelModule extends BaseModule {
 
     try {
       Appbridgenew().setNovelReaderActive(true);
-      final result = await AppbridgenewPlatform.instance.initNovelReader(id, url, title: title);
+      final result = await AppbridgenewPlatform.instance
+          .initNovelReader(id, url, title: title);
       return BridgeResponse.success(result);
     } catch (e) {
       return BridgeResponse.error(-1, '打开小说失败: $e');
@@ -84,7 +85,8 @@ class NovelModule extends BaseModule {
       return BridgeResponse.error(-1, '翻页需要小说 ID 和方向。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.turnPage(id, direction);
+      final result =
+          await AppbridgenewPlatform.instance.turnPage(id, direction);
       return BridgeResponse.success(result ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, '翻页失败: $e');
@@ -135,7 +137,8 @@ class NovelModule extends BaseModule {
       return BridgeResponse.error(-1, '添加书签需要小说 ID 和书签。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.addBookmark(id, bookmark);
+      final result =
+          await AppbridgenewPlatform.instance.addBookmark(id, bookmark);
       return BridgeResponse.success(result ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, '添加书签失败: $e');
@@ -152,7 +155,8 @@ class NovelModule extends BaseModule {
       return BridgeResponse.error(-1, '移除书签需要小说 ID 和书签 ID。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.removeBookmark(id, bookmarkId);
+      final result =
+          await AppbridgenewPlatform.instance.removeBookmark(id, bookmarkId);
       return BridgeResponse.success(result ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, '移除书签失败: $e');

@@ -1,0 +1,112 @@
+Analyzing appbridgenewplus...                                   
+
+   info • Import of a library in the 'lib/src' directory of another package • example/lib/main.dart:9:8 • implementation_imports
+   info • Import of a library in the 'lib/src' directory of another package • example/lib/main.dart:10:8 • implementation_imports
+   info • Import of a library in the 'lib/src' directory of another package • example/lib/main.dart:11:8 • implementation_imports
+   info • Import of a library in the 'lib/src' directory of another package • example/lib/main.dart:12:8 • implementation_imports
+   info • Import of a library in the 'lib/src' directory of another package • example/lib/main.dart:22:8 • implementation_imports
+warning • The value of the field '_lastPopTime' isn't used • example/lib/main.dart:57:13 • unused_field
+warning • The value of the field '_currentAppBarSubtitle' isn't used • example/lib/main.dart:65:11 • unused_field
+   info • Empty catch block • example/lib/main.dart:197:27 • empty_catches
+   info • Don't invoke 'print' in production code • example/lib/main.dart:265:5 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:267:5 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:270:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:272:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:275:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:278:5 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:281:5 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:284:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:286:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:288:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:291:5 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:294:5 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:297:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:299:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:301:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:307:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:309:7 • avoid_print
+   info • Don't invoke 'print' in production code • example/lib/main.dart:311:5 • avoid_print
+warning • The value of the local variable 'response' isn't used • example/lib/main.dart:455:13 • unused_local_variable
+warning • The value of the local variable 'response2' isn't used • example/lib/main.dart:457:13 • unused_local_variable
+   info • Empty catch block • example/lib/main.dart:459:17 • empty_catches
+warning • The value of the local variable 'iosInfo' isn't used • example/lib/main.dart:716:19 • unused_local_variable
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:724:13 • use_build_context_synchronously
+warning • Dead code • example/lib/main.dart:741:57 • dead_code
+warning • Dead code • example/lib/main.dart:748:52 • dead_code
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:805:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:809:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:949:44 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:973:26 • use_build_context_synchronously
+warning • The left operand can't be null, so the right operand is never executed • example/lib/main.dart:976:56 • dead_null_aware_expression
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:977:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:984:38 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:993:36 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:1001:34 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • example/lib/main.dart:1029:34 • use_build_context_synchronously
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:87:15 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:89:17 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:91:17 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:94:17 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:96:19 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:98:19 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:100:19 • avoid_print
+   info • Don't invoke 'print' in production code • lib/app_bridge_webview.dart:103:17 • avoid_print
+   info • Empty catch block • lib/app_bridge_webview.dart:144:17 • empty_catches
+warning • The library 'package:appbridgenewplus/src/modules/download_module.dart' doesn't export a member with the hidden name 'BridgeResponse' • lib/appbridgenewplus.dart:24:48 • undefined_hidden_name
+warning • Dead code • lib/appbridgenewplus.dart:389:22 • dead_code
+   info • Empty catch block • lib/appbridgenewplus.dart:773:17 • empty_catches
+   info • Empty catch block • lib/appbridgenewplus.dart:946:19 • empty_catches
+   info • Empty catch block • lib/appbridgenewplus.dart:974:19 • empty_catches
+   info • 'androidAllowWhileIdle' is deprecated and shouldn't be used. Deprecated in favor of the androidScheduleMode parameter • lib/appbridgenewplus_method_channel.dart:146:11 • deprecated_member_use
+   info • Empty catch block • lib/appbridgenewplus_method_channel.dart:162:17 • empty_catches
+warning • The method doesn't override an inherited method • lib/appbridgenewplus_method_channel.dart:473:32 • override_on_non_overriding_member
+warning • The value of the local variable 'newTaskId' isn't used • lib/appbridgenewplus_method_channel.dart:1032:11 • unused_local_variable
+warning • The method doesn't override an inherited method • lib/appbridgenewplus_method_channel.dart:1528:32 • override_on_non_overriding_member
+   info • Invalid use of a private type in a public API • lib/comic_reader_page.dart:19:3 • library_private_types_in_public_api
+warning • The value of the field '_platform' isn't used • lib/src/modules/app_module.dart:19:23 • unused_field
+warning • The value of the field '_appbridgenew' isn't used • lib/src/modules/app_module.dart:21:22 • unused_field
+warning • The value of the field '_platformChannel' isn't used • lib/src/modules/deeplink_module.dart:19:23 • unused_field
+   info • Don't use 'BuildContext's across async gaps • lib/src/modules/device_module.dart:88:40 • use_build_context_synchronously
+warning • The value of the field '_methodChannel' isn't used • lib/src/modules/download_module.dart:30:23 • unused_field
+   info • Empty catch block • lib/src/modules/download_module.dart:161:17 • empty_catches
+   info • The declaration '_getSavedDir' isn't referenced • lib/src/modules/download_module.dart:202:18 • unused_element
+   info • Empty catch block • lib/src/modules/download_module.dart:494:19 • empty_catches
+   info • Empty catch block • lib/src/modules/download_module.dart:502:19 • empty_catches
+   info • Empty catch block • lib/src/modules/download_module.dart:532:17 • empty_catches
+   info • Empty catch block • lib/src/modules/download_module.dart:559:21 • empty_catches
+   info • Empty catch block • lib/src/modules/download_module.dart:568:21 • empty_catches
+   info • The declaration '_getThumbnailForM3u8' isn't referenced • lib/src/modules/download_module.dart:597:26 • unused_element
+   info • Don't use 'BuildContext's across async gaps • lib/src/modules/live_module.dart:232:59 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/src/modules/live_module.dart:234:22 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/src/modules/live_module.dart:238:30 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/src/modules/live_module.dart:244:20 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/src/modules/live_module.dart:271:11 • use_build_context_synchronously
+warning • The value of the local variable 'title' isn't used • lib/src/modules/nav_module.dart:62:11 • unused_local_variable
+warning • The value of the local variable 'modal' isn't used • lib/src/modules/nav_module.dart:64:11 • unused_local_variable
+warning • The value of the field '_eventEmitter' isn't used • lib/src/modules/permission_module.dart:21:22 • unused_field
+   info • Empty catch block • lib/src/modules/ui_module.dart:108:17 • empty_catches
+   info • Invalid use of a private type in a public API • lib/src/ui/novel_reader_page.dart:61:3 • library_private_types_in_public_api
+   info • Don't use 'BuildContext's across async gaps • lib/src/ui/novel_reader_page.dart:429:28 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/src/ui/novel_reader_page.dart:446:30 • use_build_context_synchronously
+   info • Invalid use of a private type in a public API • lib/src/ui/video_player_page.dart:57:3 • library_private_types_in_public_api
+warning • The value of the field '_seekAmount' isn't used • lib/src/ui/video_player_page.dart:105:7 • unused_field
+warning • The value of the field '_currentVolume' isn't used • lib/src/ui/video_player_page.dart:111:10 • unused_field
+warning • The value of the field '_currentSubtitleLanguage' isn't used • lib/src/ui/video_player_page.dart:138:11 • unused_field
+   info • Statements in an if should be enclosed in a block • lib/src/ui/video_player_page.dart:535:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/src/ui/video_player_page.dart:557:7 • curly_braces_in_flow_control_structures
+   info • The declaration '_onScrubBarDragReset' isn't referenced • lib/src/ui/video_player_page.dart:650:8 • unused_element
+   info • Statements in an if should be enclosed in a block • lib/src/ui/video_player_page.dart:1048:29 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/src/ui/video_player_page.dart:1049:55 • curly_braces_in_flow_control_structures
+   info • Invalid use of a private type in a public API • lib/src/ui/video_player_page.dart:1188:3 • library_private_types_in_public_api
+warning • The value of the field '_cameras' isn't used • lib/webrtc_live/broadcaster_screen.dart:81:31 • unused_field
+   info • The declaration '_registerAsBroadcaster' isn't referenced • lib/webrtc_live/broadcaster_screen.dart:527:8 • unused_element
+warning • The value of the local variable 'mLines' isn't used • lib/webrtc_live/broadcaster_screen.dart:983:18 • unused_local_variable
+   info • 'switchCamera' is deprecated and shouldn't be used. use Helper.switchCamera() instead • lib/webrtc_live/broadcaster_screen.dart:1137:22 • deprecated_member_use
+warning • The value of the field '_peerConnectionReconnectAttempts' isn't used • lib/webrtc_live/viewer_page.dart:58:7 • unused_field
+warning • The value of the field '_maxPeerConnectionReconnectAttempts' isn't used • lib/webrtc_live/viewer_page.dart:61:20 • unused_field
+warning • The value of the field '_peerConnectionReconnectBaseDelay' isn't used • lib/webrtc_live/viewer_page.dart:64:25 • unused_field
+warning • The value of the field '_isAttemptingPeerReconnect' isn't used • lib/webrtc_live/viewer_page.dart:107:8 • unused_field
+warning • The value of the local variable 'mLines' isn't used • lib/webrtc_live/viewer_page.dart:943:18 • unused_local_variable
+   info • The declaration '_rejoinStream' isn't referenced • lib/webrtc_live/viewer_page.dart:1276:8 • unused_element
+
+108 issues found. (ran in 3.6s)

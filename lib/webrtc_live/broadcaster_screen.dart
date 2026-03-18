@@ -4,6 +4,7 @@
 /// 此外，它还提供了直播前的房间管理（创建房间、设置密码）、直播中的控制（切换摄像头、麦克风静音）、
 /// 观众管理（禁言、踢人）以及聊天和礼物动画等丰富的交互功能。
 library;
+
 import 'dart:async';
 import 'dart:math';
 import 'package:appbridgenewplus/webrtc_live/danmaku_view.dart';
@@ -14,7 +15,7 @@ import 'package:http/http.dart' as import_http;
 import 'package:uuid/uuid.dart';
 import 'dart:convert';
 import 'dart:io';
-import 'package:appbridgenewplus/appbridgenew.dart';
+import 'package:appbridgenewplus/appbridgenewplus.dart';
 import 'package:appbridgenewplus/webrtc_live/webrtc_config.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -77,8 +78,6 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
   bool _isFrontCamera = true;
   // 摄像头是否开启
   bool _isCameraOn = true;
-  // 可用摄像头列表
-  final List<MediaDeviceInfo> _cameras = [];
   // 是否显示弹幕
   bool _showDanmaku = true;
 
@@ -96,8 +95,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
   // 房间名输入控制器
   final TextEditingController _roomNameController = TextEditingController();
   // 密码输入控制器
-  final TextEditingController _passwordController =
-      TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   // 当前房间 ID
   String? _currentRoomId;
   // 用户名
@@ -176,6 +174,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
       _animationWidgets.add(animationWidget);
     });
   }
+
   @override
   void initState() {
     super.initState();
@@ -194,9 +193,8 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
    */
   Future<void> _preWarmServer() async {
     try {
-      final String httpUrl = '${_signalingServerUrl
-          .replaceFirst('wss://', 'https://')
-          .replaceFirst('ws://', 'http://')}/ping';
+      final String httpUrl =
+          '${_signalingServerUrl.replaceFirst('wss://', 'https://').replaceFirst('ws://', 'http://')}/ping';
       _log('🔥 正在预热服务器以唤醒冷启动: $httpUrl');
       // 发起一个简单的 GET 请求，不需要等待结果
       import_http
@@ -257,10 +255,12 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
       case AppLifecycleState.resumed:
         _log('App 进入前台: 尝试恢复直播流');
         if (_localStream != null) {
-          _localStream!.getAudioTracks().forEach((track) => track.enabled =
-              !_isMicrophoneMuted);
-          _localStream!.getVideoTracks().forEach(
-              (track) => track.enabled = _isCameraOn);
+          _localStream!
+              .getAudioTracks()
+              .forEach((track) => track.enabled = !_isMicrophoneMuted);
+          _localStream!
+              .getVideoTracks()
+              .forEach((track) => track.enabled = _isCameraOn);
         }
         break;
       case AppLifecycleState.inactive:
@@ -370,13 +370,25 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
     final now = DateTime.now().toLocal();
     final String timestamp =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
-    if (!mounted) return;
-    setState(() {
-      _logs.insert(0, '[$timestamp] $message');
-      if (_logs.length >= 30) {
-        _logs.removeLast();
-      }
-    });
+
+    // 基础安全检查：如果组件已卸载，不再更新日志状态
+    if (!mounted) {
+      debugPrint('[$timestamp] $message');
+      return;
+    }
+
+    // 修复：避免在 dispose 过程中调用 setState
+    // 如果已经处于 defunct 状态或正在卸载，则只打印到控制台
+    try {
+      setState(() {
+        _logs.insert(0, '[$timestamp] $message');
+        if (_logs.length >= 30) {
+          _logs.removeLast();
+        }
+      });
+    } catch (e) {
+      debugPrint('[$timestamp] $message (Logs update failed: $e)');
+    }
   }
 
   /*
@@ -403,7 +415,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
   Future<void> _initializeCamerasAndPermissions() async {
     _log('1. 准备进入初始化流程...');
     _showSnackBar('Step 1: 正在停止旧硬件...', isError: false);
-    
+
     try {
       // 1. 快速清理旧流
       if (_localStream != null) {
@@ -432,7 +444,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
       // 4. 获取流
       _showSnackBar('Step 4: 正在拉取摄像头画面...', isError: false);
       _localStream = await _getMediaStream();
-      
+
       // 5. 挂载流
       _localRenderer.srcObject = _localStream;
       _log('4. 流已成功挂载到渲染器');
@@ -522,24 +534,6 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
   }
 
   /*
-   * 注册为主播
-   */
-  void _registerAsBroadcaster(String roomId) {
-    _sendMessage({
-      'type': 'register',
-      'payload': {
-        'role': 'broadcaster',
-        'username': _username,
-        'roomId': roomId,
-        'persistentId': _persistentId
-      }
-    });
-    setState(() {
-      _isStreaming = true;
-    });
-  }
-
-  /*
    * 发送消息
    */
   void _sendMessage(Map<String, dynamic> message) {
@@ -549,9 +543,10 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
         message['payload'] = <String, dynamic>{};
       } else {
         // 如果 payload 已存在，将其转换为 Map<String, dynamic> 以支持混入 senderId
-        message['payload'] = Map<String, dynamic>.from(message['payload'] as Map);
+        message['payload'] =
+            Map<String, dynamic>.from(message['payload'] as Map);
       }
-      
+
       message['payload']['senderId'] = _persistentId;
       try {
         _channel!.sink.add(jsonEncode(message));
@@ -600,7 +595,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
         _log('🚪 房间重连成功');
         _appbridgenewPlugin.emitEvent('live.ready',
             {'roomId': _currentRoomId, 'roomName': payload['roomName']});
-        
+
         _viewers.forEach((id, viewer) => viewer.pc?.close());
         _viewers.clear();
 
@@ -612,12 +607,14 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
           });
           _showSnackBar('✅ 服务器连接成功', isError: false);
         }
-        
+
         if (_localStream != null) {
           _localRenderer.srcObject = _localStream;
         } else {
           _getMediaStream().then((_) {
-            if (mounted) setState(() => _localRenderer.srcObject = _localStream);
+            if (mounted) {
+              setState(() => _localRenderer.srcObject = _localStream);
+            }
           });
         }
         break;
@@ -643,7 +640,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
             for (var track in _localStream!.getVideoTracks()) {
               track.enabled = true;
             }
-            
+
             // 先清空再重新赋值，触发底层重绘
             _localRenderer.srcObject = null;
             await Future.delayed(const Duration(milliseconds: 100));
@@ -656,7 +653,8 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
         });
         break;
       case 'new-viewer':
-        _log('✨ 收到新观众通知: ${payload['username']} (${payload['viewerId'].substring(0, 8)})');
+        _log(
+            '✨ 收到新观众通知: ${payload['username']} (${payload['viewerId'].substring(0, 8)})');
         if (mounted) {
           setState(() {
             _chatMessages.add({
@@ -771,8 +769,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
           sender: viewer.username,
           isSystem: true,
         ));
-        _showGiftAnimation(
-            viewer.username, '点赞 👍');
+        _showGiftAnimation(viewer.username, '点赞 👍');
         for (var otherViewer in _viewers.values) {
           if (otherViewer.id != viewer.id &&
               otherViewer.dc != null &&
@@ -804,8 +801,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
           sender: viewer.username,
           isSystem: true,
         ));
-        _showGiftAnimation(
-            viewer.username, '火箭 🚀');
+        _showGiftAnimation(viewer.username, '火箭 🚀');
         for (var otherViewer in _viewers.values) {
           if (otherViewer.id != viewer.id &&
               otherViewer.dc != null &&
@@ -966,7 +962,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
     var offer = await pc.createOffer();
     offer.sdp = _setCodecPreferences(offer.sdp!, 'VP8');
     // 在 SDP 中注入码率限制 (b=AS:800 表示 800kbps)
-    offer.sdp = _setBandwidthLimit(offer.sdp!, 800); 
+    offer.sdp = _setBandwidthLimit(offer.sdp!, 800);
     await pc.setLocalDescription(offer);
     _log('⬆️ 为观众 "$viewerId" 发送 Offer...');
     _sendMessage({
@@ -980,7 +976,6 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
    */
   String _setCodecPreferences(String sdp, String codec) {
     List<String> sdpLines = sdp.split('\r\n');
-    List<String> mLines = [];
     String? mediaType;
     int? payloadTypeForCodec;
     for (int i = 0; i < sdpLines.length; i++) {
@@ -1078,7 +1073,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
    */
   Future<bool> _checkAndRequestPermissions() async {
     _log('正在检查直播所需权限 (iOS 优化版)...');
-    
+
     // 1. 尝试请求权限。如果已授予，则不弹窗，直接返回状态
     PermissionStatus cameraStatus = await Permission.camera.request();
     PermissionStatus microphoneStatus = await Permission.microphone.request();
@@ -1099,7 +1094,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
    */
   Future<MediaStream> _getMediaStream() async {
     _log('正在获取本地媒体流...');
-    
+
     // 使用 iOS 最稳健的 640x480 强制约束
     final Map<String, dynamic> constraints = {
       'audio': true,
@@ -1124,7 +1119,8 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
       return stream;
     } catch (e) {
       _log('⚠️ 理想配置失败 ($e)，尝试万能极简模式...');
-      return await navigator.mediaDevices.getUserMedia({'audio': true, 'video': true});
+      return await navigator.mediaDevices
+          .getUserMedia({'audio': true, 'video': true});
     }
   }
 
@@ -1134,7 +1130,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
   void _toggleCamera() async {
     if (_localStream == null) return;
     final videoTrack = _localStream!.getVideoTracks().first;
-    await videoTrack.switchCamera();
+    await Helper.switchCamera(videoTrack);
     setState(() {
       _isFrontCamera = !_isFrontCamera;
       _log('📸 切换摄像头到：${_isFrontCamera ? '前置' : '后置'}');
@@ -1350,11 +1346,11 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
                     'reason': 'broadcaster-exit'
                   }
                 });
-                
+
                 setState(() {
                   _isStreaming = false;
                 });
-                
+
                 Navigator.of(dialogContext).pop();
                 if (mounted) {
                   Navigator.of(context).pop();
@@ -1481,7 +1477,8 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
                               children: [
                                 CircularProgressIndicator(color: Colors.white),
                                 SizedBox(height: 20),
-                                Text('正在连接...', style: TextStyle(color: Colors.white)),
+                                Text('正在连接...',
+                                    style: TextStyle(color: Colors.white)),
                               ],
                             ),
                           ),
@@ -1699,10 +1696,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
         final Map<String, dynamic> pingPayload = {
           'timestamp': DateTime.now().millisecondsSinceEpoch
         };
-        _sendMessage({
-          'type': 'ping',
-          'payload': pingPayload
-        });
+        _sendMessage({'type': 'ping', 'payload': pingPayload});
       }
     });
   }
@@ -1735,7 +1729,8 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
     }
     final Duration delay =
         Duration(seconds: pow(2, _reconnectAttempt).toInt().clamp(2, 30));
-    _log('⏳ 尝试在 ${delay.inSeconds} 秒后重连信令服务器 (第 ${_reconnectAttempt + 1} 次尝试)...');
+    _log(
+        '⏳ 尝试在 ${delay.inSeconds} 秒后重连信令服务器 (第 ${_reconnectAttempt + 1} 次尝试)...');
     _showSnackBar('正在尝试重连信令服务器 (第 ${_reconnectAttempt + 1}/$maxAttempts 次)...',
         isError: false);
 
@@ -1820,8 +1815,8 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
                       const SizedBox(width: 4),
                       Text(
                         '${_viewers.length}',
-                        style:
-                            const TextStyle(color: Colors.white70, fontSize: 14),
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 14),
                       ),
                     ],
                   ),
@@ -1840,14 +1835,16 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
                   onPressed: _showLogsBottomSheet,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.cleaning_services, color: Colors.white),
+                  icon:
+                      const Icon(Icons.cleaning_services, color: Colors.white),
                   tooltip: '清屏',
                   onPressed: _clearChatMessages,
                 ),
                 IconButton(
                   icon: const Icon(Icons.vpn_key, color: Colors.white),
                   tooltip: '管理房间密码',
-                  onPressed: _isStreaming ? _showPasswordManagementDialog : null,
+                  onPressed:
+                      _isStreaming ? _showPasswordManagementDialog : null,
                 ),
               ],
             ),
@@ -1876,7 +1873,6 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
     return Positioned(
       bottom: 130.0,
       right: 16.0,
-
       child: IgnorePointer(
         ignoring: !_showOverlay,
         child: AnimatedOpacity(
@@ -1888,8 +1884,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
               Container(
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.4),
-                  borderRadius:
-                      BorderRadius.circular(24), 
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: IconButton(
                   icon: Icon(_isMicrophoneMuted ? Icons.mic_off : Icons.mic,
@@ -1958,8 +1953,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
                       final sender = message['sender'];
                       final text = message['text'];
                       final isBroadcaster = message['isBroadcaster'] ?? false;
-                      final isSystem = message['isSystem'] ??
-                          false;
+                      final isSystem = message['isSystem'] ?? false;
 
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2.0),
@@ -1970,8 +1964,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
                                 horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
                               color: isSystem
-                                  ? Colors.black.withOpacity(
-                                      0.5)
+                                  ? Colors.black.withOpacity(0.5)
                                   : isBroadcaster
                                       ? Colors.blue.withOpacity(0.7)
                                       : Colors.black.withOpacity(0.5),
@@ -1985,8 +1978,7 @@ class _BroadcasterScreenState extends State<BroadcasterScreen>
                                           text: '👏 $sender $text',
                                           style: TextStyle(
                                             fontWeight: FontWeight.normal,
-                                            color: Colors.yellow[
-                                                200],
+                                            color: Colors.yellow[200],
                                           ),
                                         ),
                                       ]

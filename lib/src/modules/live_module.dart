@@ -3,11 +3,12 @@
 /// 包括开始/停止/播放/暂停直播流、设置静音、发送聊天消息和发送礼物。
 /// 它还处理直播角色的选择（主播或观众）以及必要的摄像头、麦克风和蓝牙权限检查。
 library;
+
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';
-import '../../appbridgenew_platform_interface.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 import '../../webrtc_live/broadcaster_screen.dart';
 import '../../webrtc_live/viewer_page.dart';
 import '../../event_service.dart';
@@ -75,7 +76,8 @@ class LiveModule extends BaseModule {
       return BridgeResponse.error(-1, '开始直播需要直播 ID 和 URL。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.initLiveStream(id, url, config: config);
+      final result = await AppbridgenewPlatform.instance
+          .initLiveStream(id, url, config: config);
       eventEmitter('live.ready', {'id': id, 'message': '直播流已初始化并准备就绪。'});
       return BridgeResponse.success(result);
     } catch (e) {
@@ -141,7 +143,8 @@ class LiveModule extends BaseModule {
       return BridgeResponse.error(-1, '静音需要直播 ID 和静音状态。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.muteLiveStream(id, muted);
+      final result =
+          await AppbridgenewPlatform.instance.muteLiveStream(id, muted);
       return BridgeResponse.success(result ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, '设置直播静音状态失败: $e');
@@ -158,7 +161,8 @@ class LiveModule extends BaseModule {
       return BridgeResponse.error(-1, '发送聊天消息需要直播 ID 和消息。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.sendChatMessage(id, message);
+      final result =
+          await AppbridgenewPlatform.instance.sendChatMessage(id, message);
       return BridgeResponse.success(result ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, '发送聊天消息失败: $e');
@@ -176,7 +180,8 @@ class LiveModule extends BaseModule {
       return BridgeResponse.error(-1, '发送礼物需要直播 ID、礼物 ID 和数量。');
     }
     try {
-      final result = await AppbridgenewPlatform.instance.sendGift(id, giftId, count);
+      final result =
+          await AppbridgenewPlatform.instance.sendGift(id, giftId, count);
       return BridgeResponse.success(result ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, '发送礼物失败: $e');
@@ -231,7 +236,8 @@ class LiveModule extends BaseModule {
     if (selectedRole == 'broadcaster') {
       final granted = await _checkCameraAndMicPermissions(context);
       if (granted) {
-        Navigator.of(context).push(MaterialPageRoute(builder: (context) => const BroadcasterScreen()));
+        Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => const BroadcasterScreen()));
         EventService().addLog('进入主播直播间');
         return BridgeResponse.success({'role': 'broadcaster'});
       } else {
@@ -241,7 +247,8 @@ class LiveModule extends BaseModule {
         return BridgeResponse.error(-1, '未授予摄像头或麦克风权限。');
       }
     } else if (selectedRole == 'viewer') {
-      Navigator.of(context).push(MaterialPageRoute(builder: (context) => const ViewerPage()));
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (context) => const ViewerPage()));
       EventService().addLog('进入观众直播间');
       return BridgeResponse.success({'role': 'viewer'});
     } else {
@@ -266,7 +273,8 @@ class LiveModule extends BaseModule {
     if (cameraStatus.isGranted && microphoneStatus.isGranted) {
       return true;
     } else {
-      if (cameraStatus.isPermanentlyDenied || microphoneStatus.isPermanentlyDenied) {
+      if (cameraStatus.isPermanentlyDenied ||
+          microphoneStatus.isPermanentlyDenied) {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(

@@ -16,29 +16,29 @@
 /// - Live Activity 管理。
 /// - 视频、小说、漫画、帖子和直播模块的功能实现。
 library;
-import 'package:appbridgenewplus/src/ui/video_player_page.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' as io;
+
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:share_plus/share_plus.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/material.dart';
-import 'dart:io' as io;
-import 'dart:convert';
+import 'package:url_launcher/url_launcher.dart';
 
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:appbridgenewplus/src/ui/novel_reader_page.dart';
-import 'package:appbridgenewplus/appbridgenew_platform_interface.dart';
-import 'package:appbridgenewplus/appbridgenew.dart';
-import 'dart:async';
+import 'appbridgenewplus.dart';
+import 'appbridgenewplus_platform_interface.dart';
 
 /*
  * 一个使用方法通道的 [AppbridgenewPlatform] 实现。
@@ -121,8 +121,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
         showWhen: false,
         sound: sound == true
             ? const RawResourceAndroidNotificationSound('notification')
-            :
-            null,
+            : null,
       );
       final DarwinNotificationDetails iOSPlatformChannelSpecifics =
           DarwinNotificationDetails(
@@ -143,7 +142,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
           tz.TZDateTime.fromMillisecondsSinceEpoch(tz.local, at),
           platformChannelSpecifics,
           payload: payload != null ? jsonEncode(payload) : null,
-          androidAllowWhileIdle: true,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
           uiLocalNotificationDateInterpretation:
               UILocalNotificationDateInterpretation.absoluteTime,
         );
@@ -153,13 +152,12 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
           title,
           body,
           platformChannelSpecifics,
-          payload: payload != null
-              ? jsonEncode(payload)
-              :
-              null,
+          payload: payload != null ? jsonEncode(payload) : null,
         );
       }
-    } catch (e) {}
+    } catch (e) {
+      debugPrint('Error showing local notification: $e');
+    }
   }
 
   /*
@@ -171,9 +169,9 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
         case 'onApkInstallResult':
           final status = call.arguments['status'] as String;
           final path = call.arguments['path'] as String?;
-          final errorCode = call.arguments['errorCode'] as String?;
-          final errorMessage = call.arguments['errorMessage'] as String?;
-
+          if (kDebugMode) {
+            print('onApkInstallResult: $status, path: $path');
+          }
           if (path != null && _pendingApkInstalls.containsKey(path)) {
             final completer = _pendingApkInstalls.remove(path)!;
             if (status == 'success') {
@@ -403,8 +401,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
             ),
           );
         },
-        fullscreenDialog:
-            modal ?? false,
+        fullscreenDialog: modal ?? false,
       ),
     );
 
@@ -459,8 +456,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
       msg: text,
       toastLength: duration != null && duration > 2000
           ? Toast.LENGTH_LONG
-          :
-          Toast.LENGTH_SHORT,
+          : Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: (duration ?? 2000) ~/ 1000,
       backgroundColor: Colors.black.withOpacity(0.7),
@@ -552,8 +548,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
                 ),
               ...items.map((item) {
                 return ListTile(
-                  leading: item['icon'] != null ? const Icon(Icons.star) :
-                  null,
+                  leading: item['icon'] != null ? const Icon(Icons.star) : null,
                   title: Text(item['text'] as String),
                   onTap: () {
                     Navigator.of(context).pop(item['id'] as String);
@@ -577,7 +572,6 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
   @override
   Future<Map<String, dynamic>> loading(
       {required bool visible, String? text}) async {
-
     if (visible) {
       final String loadingId =
           'mock_loading_${DateTime.now().millisecondsSinceEpoch}';
@@ -599,11 +593,13 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
 
   @override
   Future<Map<String, dynamic>> checkUpdate() async {
-    const mockDownloadUrl = 'https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk';
+    const mockDownloadUrl =
+        'https://apk.loapk.com/51dongman_android/yjdm_01_2.28.apk';
     return {
       'hasUpdate': true,
       'version': '1.1.1',
-      'releaseNotes':'Mock Release Notes: Fixed some bugs and improved performance.',
+      'releaseNotes':
+          'Mock Release Notes: Fixed some bugs and improved performance.',
       'downloadUrl': mockDownloadUrl,
     };
   }
@@ -615,8 +611,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
         if (url != null && url.isNotEmpty) {
           final String finalDownloadId = downloadId ??
               'apk_update_${DateTime.now().millisecondsSinceEpoch}';
-          final Map<String, dynamic> downloadResponse =
-              await apkDownload(
+          final Map<String, dynamic> downloadResponse = await apkDownload(
             url: url,
             id: finalDownloadId,
             saveToDir: '/storage/emulated/0/Download',
@@ -630,7 +625,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
           return null;
         }
       } catch (e) {
-    
+        debugPrint('Failed to apply update: $e');
         return null;
       }
     } else {
@@ -645,6 +640,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
           await methodChannel.invokeMapMethod<String, dynamic>('getStatus');
       return result ?? {};
     } on PlatformException catch (e) {
+      debugPrint('Error getting status: ${e.message}');
       return {
         'foreground': false,
         'powerSave': false,
@@ -744,8 +740,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     if (status.isGranted) {
       await action();
       return true;
-    }
-    else {
+    } else {
       status = await _requestPermission(name);
       if (status.isGranted) {
         await action();
@@ -843,12 +838,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
   Future<Map<String, dynamic>> getBattery() async {
     final Map<String, dynamic>? result =
         await methodChannel.invokeMapMethod<String, dynamic>('getBattery');
-    return result ??
-        {
-          'level': 0.0,
-          'charging': false,
-          'powerSave': false
-        };
+    return result ?? {'level': 0.0, 'charging': false, 'powerSave': false};
   }
 
   @override
@@ -927,10 +917,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
       List<String>? platforms}) async {
     String shareContent = text ?? '';
     if (url != null && url.isNotEmpty) {
-      shareContent = shareContent.isEmpty
-          ? url
-          :
-          '$shareContent\n$url';
+      shareContent = shareContent.isEmpty ? url : '$shareContent\n$url';
     }
 
     if (image != null && image.startsWith('http')) {
@@ -1001,9 +988,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
       actualSavedDir = saveTo ?? defaultDownloadDir ?? localPath ?? '/';
     }
 
-    if (actualSavedDir == '/') {
-  
-    }
+    if (actualSavedDir == '/') {}
 
     final taskId = await FlutterDownloader.enqueue(
       url: url,
@@ -1015,10 +1000,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     );
     return {
       'id': taskId,
-      'path': fileName != null
-          ? '$actualSavedDir/$fileName'
-          :
-          null
+      'path': fileName != null ? '$actualSavedDir/$fileName' : null
     };
   }
 
@@ -1029,7 +1011,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
 
   @override
   Future<void> downloadResume(String id) async {
-    final newTaskId = await FlutterDownloader.resume(taskId: id);
+    await FlutterDownloader.resume(taskId: id);
   }
 
   @override
@@ -1047,8 +1029,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
       return {
         'id': task.taskId,
         'progress': task.progress,
-        'status':
-            task.status.toString().split('.').last,
+        'status': task.status.toString().split('.').last,
         'speed': speed ?? '0KB/s',
         'path': '${task.savedDir}/${task.filename!}',
       };
@@ -1268,11 +1249,11 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     }
 
     final completer = Completer<bool?>();
-    _pendingApkInstalls[cleanedPath] = completer; 
+    _pendingApkInstalls[cleanedPath] = completer;
 
     try {
-      final bool? nativeResult =
-          await methodChannel.invokeMethod<bool>('apkInstall', {'path': cleanedPath});
+      final bool? nativeResult = await methodChannel
+          .invokeMethod<bool>('apkInstall', {'path': cleanedPath});
       if (nativeResult == false) {
         if (!completer.isCompleted) {
           completer.complete(false);
@@ -1283,6 +1264,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
         }
       }
     } catch (e) {
+      debugPrint('Failed to install APK: $e');
       if (!completer.isCompleted) {
         completer.complete(false);
       }
@@ -1312,8 +1294,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     if (io.Platform.isAndroid) {
       cacheDirPath = (await getTemporaryDirectory()).path;
     } else if (io.Platform.isIOS) {
-      cacheDirPath =
-          (await getTemporaryDirectory()).path;
+      cacheDirPath = (await getTemporaryDirectory()).path;
     }
 
     if (cacheDirPath == null) {
@@ -1676,8 +1657,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     final url = Uri.parse('https://apps.apple.com/app/id$appId');
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
-    } else {
-    }
+    } else {}
   }
 
   @override
@@ -1685,8 +1665,7 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     final url = Uri.parse('https://apps.apple.com/search?term=$keyword');
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
-    } else {
-    }
+    } else {}
   }
 
   @override
@@ -1694,7 +1673,6 @@ class MethodChannelAppbridgenew extends AppbridgenewPlatform {
     final url = Uri.parse(inviteUrl);
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
-    } else {
-    }
+    } else {}
   }
 }

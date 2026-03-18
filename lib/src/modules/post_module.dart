@@ -3,6 +3,7 @@
 /// 主要用于打开帖子阅读器页面，并处理相关的操作请求。
 /// 这些操作在 Flutter 侧会委托给 `PostReaderPage` 进行处理。
 library;
+
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';
@@ -45,7 +46,8 @@ class PostModule extends BaseModule {
   /*
    * 打开帖子
    */
-  Future<BridgeResponse> _openPost(Map<String, dynamic> params, BuildContext? context) async {
+  Future<BridgeResponse> _openPost(
+      Map<String, dynamic> params, BuildContext? context) async {
     final id = params['id'] as String?;
     final url = params['url'] as String?;
     final title = params['title'] as String?;

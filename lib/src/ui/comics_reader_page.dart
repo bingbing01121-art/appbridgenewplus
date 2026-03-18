@@ -2,8 +2,9 @@
 /// 它提供了翻页、收藏、主题切换、添加书签等功能，
 /// 并通过 AppBridge 机制向外部发送相应的事件通知。
 library;
+
 import 'package:flutter/material.dart';
-import '../../appbridgenew.dart';
+import '../../appbridgenewplus.dart';
 
 /*
  * 漫画阅读器页面
@@ -117,7 +118,11 @@ class _ComicsReaderPageState extends State<ComicsReaderPage> {
     final eventName = _isFavorite ? 'comics.fav.add' : 'comics.fav.remove';
     Appbridgenew().emitEvent(
       eventName,
-      {'id': widget.comicId, 'isFavorite': _isFavorite, 'page': _currentPageIndex + 1},
+      {
+        'id': widget.comicId,
+        'isFavorite': _isFavorite,
+        'page': _currentPageIndex + 1
+      },
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(_isFavorite ? '已收藏' : '已取消收藏')),
@@ -137,7 +142,8 @@ class _ComicsReaderPageState extends State<ComicsReaderPage> {
       {'id': widget.comicId, 'theme': _currentTheme},
     );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('主题已切换为: ${_currentTheme == 'light' ? '亮色' : '暗色'}')),
+      SnackBar(
+          content: Text('主题已切换为: ${_currentTheme == 'light' ? '亮色' : '暗色'}')),
     );
   }
 
@@ -163,7 +169,11 @@ class _ComicsReaderPageState extends State<ComicsReaderPage> {
     final bookmarkId = 'bookmark_${DateTime.now().millisecondsSinceEpoch}';
     Appbridgenew().emitEvent(
       'comics.bookmark.add',
-      {'id': widget.comicId, 'bookmarkId': bookmarkId, 'page': _currentPageIndex + 1},
+      {
+        'id': widget.comicId,
+        'bookmarkId': bookmarkId,
+        'page': _currentPageIndex + 1
+      },
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('书签已添加至页面 ${_currentPageIndex + 1}')),
@@ -225,8 +235,10 @@ class _ComicsReaderPageState extends State<ComicsReaderPage> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.broken_image, size: 50, color: Colors.grey),
-                                Text('加载图片失败', style: TextStyle(color: Colors.grey)),
+                                Icon(Icons.broken_image,
+                                    size: 50, color: Colors.grey),
+                                Text('加载图片失败',
+                                    style: TextStyle(color: Colors.grey)),
                               ],
                             ),
                           ),

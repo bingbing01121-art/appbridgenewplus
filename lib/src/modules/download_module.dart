@@ -4,20 +4,19 @@
 /// 以及 APK 文件的下载、安装、打开和安装状态查询。
 /// 此外，它还负责缓存大小的获取和清理。
 library;
-import 'package:appbridgenewplus/appbridgenew.dart';
+
+import 'package:appbridgenewplus/appbridgenewplus.dart';
 import 'package:flutter/material.dart';
 
 import 'dart:io' as io;
-import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/bridge_response.dart';
 import 'base_module.dart';
 
-import '../../appbridgenew_platform_interface.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 
 // Download模块实现
 typedef EventEmitter = Future<void> Function(String event, dynamic payload);
@@ -26,8 +25,6 @@ typedef EventEmitter = Future<void> Function(String event, dynamic payload);
  * Download模块实现
  */
 class DownloadModule extends BaseModule {
-  // 方法通道
-  final MethodChannel _methodChannel;
   // 事件发送器
   final EventEmitter eventEmitter;
   // 默认下载目录路径键
@@ -36,7 +33,7 @@ class DownloadModule extends BaseModule {
   /*
    * DownloadModule 构造函数
    */
-  DownloadModule(this._methodChannel, this.eventEmitter);
+  DownloadModule(this.eventEmitter);
 
   @override
   Future<BridgeResponse> handleMethod(
@@ -62,25 +59,29 @@ class DownloadModule extends BaseModule {
         if (id == null) {
           return BridgeResponse.error(-1, 'm3u8Pause 需要 ID。');
         }
-        return BridgeResponse.success(await AppbridgenewPlatform.instance.downloadM3u8Pause(id));
+        return BridgeResponse.success(
+            await AppbridgenewPlatform.instance.downloadM3u8Pause(id));
       case 'm3u8Resume':
         final id = params['id'] as String?;
         if (id == null) {
           return BridgeResponse.error(-1, 'm3u8Resume 需要 ID。');
         }
-        return BridgeResponse.success(await AppbridgenewPlatform.instance.downloadM3u8Resume(id));
+        return BridgeResponse.success(
+            await AppbridgenewPlatform.instance.downloadM3u8Resume(id));
       case 'm3u8Cancel':
         final id = params['id'] as String?;
         if (id == null) {
           return BridgeResponse.error(-1, 'm3u8Cancel 需要 ID。');
         }
-        return BridgeResponse.success(await AppbridgenewPlatform.instance.downloadM3u8Cancel(id));
+        return BridgeResponse.success(
+            await AppbridgenewPlatform.instance.downloadM3u8Cancel(id));
       case 'm3u8Status':
         final id = params['id'] as String?;
         if (id == null) {
           return BridgeResponse.error(-1, 'm3u8Status 需要 ID。');
         }
-        return BridgeResponse.success(await AppbridgenewPlatform.instance.downloadM3u8Status(id));
+        return BridgeResponse.success(
+            await AppbridgenewPlatform.instance.downloadM3u8Status(id));
       case 'm3u8ToMp4':
         final url = params['url'] as String?;
         final id = params['id'] as String?;
@@ -89,7 +90,9 @@ class DownloadModule extends BaseModule {
         if (url == null) {
           return BridgeResponse.error(-1, 'm3u8ToMp4 需要 URL。');
         }
-        return BridgeResponse.success(await AppbridgenewPlatform.instance.downloadM3u8ToMp4(url: url, id: id, saveToDir: saveToDir, headers: headers));
+        return BridgeResponse.success(await AppbridgenewPlatform.instance
+            .downloadM3u8ToMp4(
+                url: url, id: id, saveToDir: saveToDir, headers: headers));
       case 'getDefaultDir':
         return await _getDefaultDir();
       case 'setDefaultDir':
@@ -140,7 +143,8 @@ class DownloadModule extends BaseModule {
 
   // 不支持的响应
   BridgeResponse _unsupportedResponse(String method) {
-    return BridgeResponse.error(-1, '$method 在此版本中不受支持，因为它不包含 flutter_downloader。');
+    return BridgeResponse.error(
+        -1, '$method 在此版本中不受支持，因为它不包含 flutter_downloader。');
   }
 
   /*
@@ -156,10 +160,10 @@ class DownloadModule extends BaseModule {
     try {
       final response = await http.head(Uri.parse(url));
       if (response.statusCode == 200) {
-        totalBytes = int.tryParse(response.headers['content-length'] ?? '0') ?? 0;
+        totalBytes =
+            int.tryParse(response.headers['content-length'] ?? '0') ?? 0;
       }
-    } catch (e) {
-    }
+    } catch (e) {}
 
     final fileName = params['fileName'] as String?;
 
@@ -185,7 +189,8 @@ class DownloadModule extends BaseModule {
       if (totalBytes > 0) {
         Appbridgenew().downloadTaskTotalBytes[taskId] = totalBytes;
       }
-      final String? expectedFilePath = fileName != null ? '$savedDir/$fileName' : null;
+      final String? expectedFilePath =
+          fileName != null ? '$savedDir/$fileName' : null;
       eventEmitter('download.started', {
         'id': taskId,
         'path': expectedFilePath,
@@ -196,19 +201,6 @@ class DownloadModule extends BaseModule {
     }
 
     return BridgeResponse.success({'id': taskId});
-  }
-
-  // 获取保存目录
-  Future<String> _getSavedDir(String? saveTo) async {
-    if (saveTo != null && saveTo.isNotEmpty) {
-      return saveTo;
-    }
-    final prefs = await SharedPreferences.getInstance();
-    final defaultDownloadDirPath = prefs.getString(_defaultDownloadDirPathKey);
-    if (defaultDownloadDirPath != null && defaultDownloadDirPath.isNotEmpty) {
-      return defaultDownloadDirPath;
-    }
-    return (await getApplicationDocumentsDirectory()).path;
   }
 
   /*
@@ -258,8 +250,7 @@ class DownloadModule extends BaseModule {
   Future<BridgeResponse> _cancelDownload(Map<String, dynamic> params) async {
     final taskId = params['id'] as String?;
     if (taskId == null) {
-      return BridgeResponse.error(
-          -1, '取消下载需要任务 ID。');
+      return BridgeResponse.error(-1, '取消下载需要任务 ID。');
     }
     await FlutterDownloader.cancel(taskId: taskId);
     return BridgeResponse.success(null);
@@ -271,8 +262,7 @@ class DownloadModule extends BaseModule {
   Future<BridgeResponse> _getDownloadStatus(Map<String, dynamic> params) async {
     final taskId = params['id'] as String?;
     if (taskId == null) {
-      return BridgeResponse.error(
-          -1, '获取下载状态需要任务 ID。');
+      return BridgeResponse.error(-1, '获取下载状态需要任务 ID。');
     }
     final tasks = await FlutterDownloader.loadTasksWithRawQuery(
         query: 'SELECT * FROM task WHERE task_id = \'$taskId\'');
@@ -300,13 +290,13 @@ class DownloadModule extends BaseModule {
     }
     final taskMap = tasks
         .map((task) => {
-      'id': task.taskId,
-      'status': task.status.toString(),
-      'progress': task.progress,
-      'url': task.url,
-      'fileName': task.filename,
-      'savedDir': task.savedDir,
-    })
+              'id': task.taskId,
+              'status': task.status.toString(),
+              'progress': task.progress,
+              'url': task.url,
+              'fileName': task.filename,
+              'savedDir': task.savedDir,
+            })
         .toList();
     return BridgeResponse.success(taskMap);
   }
@@ -317,7 +307,7 @@ class DownloadModule extends BaseModule {
   Future<BridgeResponse> _downloadM3u8(Map<String, dynamic> params) async {
     try {
       final Map<String, dynamic> result =
-      await AppbridgenewPlatform.instance.downloadM3u8(
+          await AppbridgenewPlatform.instance.downloadM3u8(
         url: params['url'] as String? ?? '',
         id: params['id'] as String?,
         saveToDir: params['saveToDir'] as String?,
@@ -339,7 +329,7 @@ class DownloadModule extends BaseModule {
     try {
       final prefs = await SharedPreferences.getInstance();
       final defaultDownloadDirPath =
-      prefs.getString(_defaultDownloadDirPathKey);
+          prefs.getString(_defaultDownloadDirPathKey);
       if (defaultDownloadDirPath != null && defaultDownloadDirPath.isNotEmpty) {
         return BridgeResponse.success(defaultDownloadDirPath);
       } else {
@@ -355,7 +345,6 @@ class DownloadModule extends BaseModule {
    * 设置默认下载目录
    */
   Future<BridgeResponse> _setDefaultDir(Map<String, dynamic> params) async {
-
     try {
       final path = params['path'] as String?;
       if (path == null) {
@@ -397,7 +386,7 @@ class DownloadModule extends BaseModule {
 
     try {
       final Map<String, dynamic> result =
-      await AppbridgenewPlatform.instance.apkDownload(
+          await AppbridgenewPlatform.instance.apkDownload(
         url: url,
         id: params['id'] as String?,
         saveToDir: params['saveTo'] as String?,
@@ -422,7 +411,7 @@ class DownloadModule extends BaseModule {
         return BridgeResponse.error(-1, '路径是必需的');
       }
       final bool? success =
-      await AppbridgenewPlatform.instance.apkInstall(path);
+          await AppbridgenewPlatform.instance.apkInstall(path);
       return BridgeResponse.success(success ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
@@ -433,7 +422,6 @@ class DownloadModule extends BaseModule {
    * 打开 APK
    */
   Future<BridgeResponse> _openApk(Map<String, dynamic> params) async {
-
     try {
       final packageName = params['packageName'] as String?;
       final scheme = params['scheme'] as String?;
@@ -442,7 +430,8 @@ class DownloadModule extends BaseModule {
       if (packageName == null) {
         return BridgeResponse.error(-1, '包名是必需的');
       }
-      final bool? success = await AppbridgenewPlatform.instance.apkOpen(packageName, scheme: scheme, params: appParams);
+      final bool? success = await AppbridgenewPlatform.instance
+          .apkOpen(packageName, scheme: scheme, params: appParams);
       return BridgeResponse.success(success ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
@@ -453,14 +442,13 @@ class DownloadModule extends BaseModule {
    * APK 是否已安装
    */
   Future<BridgeResponse> _isApkInstalled(Map<String, dynamic> params) async {
-
     try {
       final packageName = params['packageName'] as String?;
       if (packageName == null) {
         return BridgeResponse.error(-1, '包名是必需的');
       }
       final bool? isInstalled =
-      await AppbridgenewPlatform.instance.apkIsInstalled(packageName);
+          await AppbridgenewPlatform.instance.apkIsInstalled(packageName);
       return BridgeResponse.success(isInstalled ?? false);
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
@@ -491,16 +479,14 @@ class DownloadModule extends BaseModule {
         if (await tempDir.exists()) {
           totalSize += await _getDirectorySize(tempDir);
         }
-      } catch (e) {
-      }
+      } catch (e) {}
 
       try {
         final appSupportDir = await getApplicationDocumentsDirectory();
         if (await appSupportDir.exists()) {
           totalSize += await _getDirectorySize(appSupportDir);
         }
-      } catch (e) {
-      }
+      } catch (e) {}
 
       final webViewCacheSize =
           await AppbridgenewPlatform.instance.getWebViewCacheSize() ?? 0;
@@ -520,17 +506,15 @@ class DownloadModule extends BaseModule {
     int size = 0;
     try {
       if (dir.existsSync()) {
-        final List<io.FileSystemEntity> files = dir.listSync(
-            recursive: true,
-            followLinks: false);
+        final List<io.FileSystemEntity> files =
+            dir.listSync(recursive: true, followLinks: false);
         for (final io.FileSystemEntity file in files) {
           if (file is io.File) {
             size += await file.length();
           }
         }
       }
-    } catch (e) {
-    }
+    } catch (e) {}
     return size;
   }
 
@@ -549,15 +533,14 @@ class DownloadModule extends BaseModule {
                 taskId: task.taskId, shouldDeleteContent: true);
           }
         }
-        
+
         try {
           final tempDir = await getTemporaryDirectory();
           if (await tempDir.exists()) {
             await tempDir.delete(recursive: true);
             await tempDir.create();
           }
-        } catch (e) {
-        }
+        } catch (e) {}
 
         try {
           final appSupportDir = await getApplicationDocumentsDirectory();
@@ -565,8 +548,7 @@ class DownloadModule extends BaseModule {
             await appSupportDir.delete(recursive: true);
             await appSupportDir.create();
           }
-        } catch (e) {
-        }
+        } catch (e) {}
 
         await AppbridgenewPlatform.instance.clearWebViewData();
         await AppbridgenewPlatform.instance.clearImageCache();
@@ -574,29 +556,19 @@ class DownloadModule extends BaseModule {
         return BridgeResponse.success(true);
       } else if (type == 'images') {
         final bool? success =
-        await AppbridgenewPlatform.instance.clearImageCache();
+            await AppbridgenewPlatform.instance.clearImageCache();
         return BridgeResponse.success(success ?? false);
       } else if (type == 'webview') {
         final bool? success =
-        await AppbridgenewPlatform.instance.clearWebViewData();
+            await AppbridgenewPlatform.instance.clearWebViewData();
         return BridgeResponse.success(success ?? false);
       } else if (type == 'storage') {
-        return BridgeResponse.error(
-            -1, '缓存类型“storage”由存储模块处理，而不是此处。');
+        return BridgeResponse.error(-1, '缓存类型“storage”由存储模块处理，而不是此处。');
       } else {
         return BridgeResponse.error(-1, '未知缓存类型: $type');
       }
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
     }
-  }
-
-  /*
-   * 获取 M3U8 缩略图
-   */
-  Future<BridgeResponse> _getThumbnailForM3u8(
-      Map<String, dynamic> params) async {
-    return BridgeResponse.error(-1,
-        'M3U8 缩略图生成不受支持，因为 ffmpeg_kit_flutter_new 不可用。');
   }
 }

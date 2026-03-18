@@ -1,4 +1,4 @@
-import 'package:appbridgenewplus/appbridgenew.dart';
+import 'package:appbridgenewplus/appbridgenewplus.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -149,7 +149,9 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
         });
         if (_isReadingAloud) {
           _flutterTts.stop();
-          if (_pages.isNotEmpty && _currentPage > 0 && _currentPage <= _pages.length) {
+          if (_pages.isNotEmpty &&
+              _currentPage > 0 &&
+              _currentPage <= _pages.length) {
             _flutterTts.speak(_pages[_currentPage - 1]);
           }
         }
@@ -210,8 +212,9 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
    */
   Future<void> _loadNovelContent() async {
     try {
-      String jsonString = await rootBundle.loadString('packages/appbridgenewplus/assets/sample_novel.txt');
-  
+      String jsonString = await rootBundle
+          .loadString('packages/appbridgenewplus/assets/sample_novel.txt');
+
       final List<dynamic> jsonList = json.decode(jsonString);
       setState(() {
         _chapters = jsonList.map((json) => Chapter.fromJson(json)).toList();
@@ -228,7 +231,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
           'message': e.toString(),
         },
       );
-  
+
       setState(() {
         _chapters = [];
         _pages = ['加载小说内容出错: $e'];
@@ -260,32 +263,35 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
       ),
     );
     textPainter.layout(maxWidth: textWidth);
-                        int startIndex = 0;
-                        while (startIndex < chapterContent.length) {
-                          final remainingContent = chapterContent.substring(startIndex);
-                          TextPainter currentPageTextPainter = TextPainter(
-                            textDirection: TextDirection.ltr,
-                            text: TextSpan(
-                              text: remainingContent,
-                              style: TextStyle(fontSize: _fontSize),
-                            ),
-                          );
-                          currentPageTextPainter.layout(maxWidth: textWidth);
+    int startIndex = 0;
+    while (startIndex < chapterContent.length) {
+      final remainingContent = chapterContent.substring(startIndex);
+      TextPainter currentPageTextPainter = TextPainter(
+        textDirection: TextDirection.ltr,
+        text: TextSpan(
+          text: remainingContent,
+          style: TextStyle(fontSize: _fontSize),
+        ),
+      );
+      currentPageTextPainter.layout(maxWidth: textWidth);
 
-                          TextPosition endPosition = currentPageTextPainter.getPositionForOffset(Offset(textWidth, textHeight));
-                          int pageEndIndex = currentPageTextPainter.getOffsetBefore(endPosition.offset) ?? remainingContent.length;
+      TextPosition endPosition = currentPageTextPainter
+          .getPositionForOffset(Offset(textWidth, textHeight));
+      int pageEndIndex =
+          currentPageTextPainter.getOffsetBefore(endPosition.offset) ??
+              remainingContent.length;
 
-                          if (pageEndIndex <= 0 && remainingContent.isNotEmpty) {
-                              pageEndIndex = 1;
-                          }
-                          
-                          if (pageEndIndex > 0) {
-                            paginatedText.add(remainingContent.substring(0, pageEndIndex));
-                            startIndex += pageEndIndex;
-                          } else {
-                            break;
-                          }
-                        }
+      if (pageEndIndex <= 0 && remainingContent.isNotEmpty) {
+        pageEndIndex = 1;
+      }
+
+      if (pageEndIndex > 0) {
+        paginatedText.add(remainingContent.substring(0, pageEndIndex));
+        startIndex += pageEndIndex;
+      } else {
+        break;
+      }
+    }
 
     return paginatedText;
   }
@@ -312,8 +318,7 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('已返回上一页')),
       );
-    } else {
-    }
+    } else {}
   }
 
   /*
@@ -321,7 +326,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
    */
   void _onPreviousPage() {
     if (_currentPage > 1) {
-      _pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      _pageController.previousPage(
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
     } else if (_currentChapterIndex > 0) {
       _currentChapterIndex--;
       _loadChapterContentAndPaginate();
@@ -337,7 +343,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
    */
   void _onNextPage() {
     if (_currentPage < _totalPages) {
-      _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      _pageController.nextPage(
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
     } else if (_currentChapterIndex < _chapters.length - 1) {
       _currentChapterIndex++;
       _loadChapterContentAndPaginate();
@@ -382,9 +389,11 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
    * 切换主题
    */
   void _onThemeSwitch() {
-    final newThemeMode = _currentThemeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    final newThemeMode =
+        _currentThemeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
 
-    widget.appBridge.onThemeChange?.call(newThemeMode == ThemeMode.dark ? 'dark' : 'light');
+    widget.appBridge.onThemeChange
+        ?.call(newThemeMode == ThemeMode.dark ? 'dark' : 'light');
     widget.appBridge.emitEvent(
       'book.theme.change',
       {
@@ -397,7 +406,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
       _setThemeColors(_currentThemeMode);
     });
 
-    final snackBarContent = newThemeMode == ThemeMode.dark ? '已切换为夜间模式' : '已切换为日间模式';
+    final snackBarContent =
+        newThemeMode == ThemeMode.dark ? '已切换为夜间模式' : '已切换为日间模式';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(snackBarContent)),
     );
@@ -407,7 +417,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
    * 添加书签
    */
   void _onAddBookmark() {
-    final chapterId = _chapters.isNotEmpty ? _chapters[_currentChapterIndex].id : null;
+    final chapterId =
+        _chapters.isNotEmpty ? _chapters[_currentChapterIndex].id : null;
     widget.appBridge.emitEvent(
       'book.bookmark.add',
       {
@@ -430,11 +441,14 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
         const SnackBar(content: Text('已停止朗读')),
       );
     } else {
-      if (_pages.isNotEmpty && _currentPage > 0 && _currentPage <= _pages.length) {
+      if (_pages.isNotEmpty &&
+          _currentPage > 0 &&
+          _currentPage <= _pages.length) {
         setState(() {
           _isReadingAloud = true;
         });
-        final chapterId = _chapters.isNotEmpty ? _chapters[_currentChapterIndex].id : null;
+        final chapterId =
+            _chapters.isNotEmpty ? _chapters[_currentChapterIndex].id : null;
         widget.appBridge.emitEvent(
           'book.tts.start',
           {
@@ -489,7 +503,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
    * 移除书签
    */
   void _onRemoveBookmark() {
-    final chapterId = _chapters.isNotEmpty ? _chapters[_currentChapterIndex].id : null;
+    final chapterId =
+        _chapters.isNotEmpty ? _chapters[_currentChapterIndex].id : null;
     widget.appBridge.emitEvent(
       'book.bookmark.remove',
       {
@@ -510,7 +525,9 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
         backgroundColor: _appBarColor,
         foregroundColor: _appBarForegroundColor,
         title: Text(
-          _chapters.isNotEmpty ? _chapters[_currentChapterIndex].title : (widget.novelTitle ?? '小说阅读器'),
+          _chapters.isNotEmpty
+              ? _chapters[_currentChapterIndex].title
+              : (widget.novelTitle ?? '小说阅读器'),
           style: TextStyle(
             color: _appBarForegroundColor,
             fontSize: 20,
@@ -524,7 +541,9 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
         ),
         actions: [
           IconButton(
-            icon: Icon(_currentThemeMode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode),
+            icon: Icon(_currentThemeMode == ThemeMode.dark
+                ? Icons.dark_mode
+                : Icons.light_mode),
             color: _appBarForegroundColor,
             onPressed: _onThemeSwitch,
             tooltip: '主题切换',
@@ -536,7 +555,9 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
           : LayoutBuilder(
               builder: (context, constraints) {
                 if (_chapters.isEmpty) {
-                  return Center(child: Text(_pages.isNotEmpty ? _pages[0] : '错误: 未加载内容。'));
+                  return Center(
+                      child:
+                          Text(_pages.isNotEmpty ? _pages[0] : '错误: 未加载内容。'));
                 }
                 if (_pages.isEmpty) {
                   final newPages = _paginateContent(constraints);
@@ -571,7 +592,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
                         padding: EdgeInsets.all(_kPadding),
                         child: Text(
                           _pages[index],
-                          style: TextStyle(fontSize: _fontSize, color: _textColor),
+                          style:
+                              TextStyle(fontSize: _fontSize, color: _textColor),
                         ),
                       ),
                     );
@@ -596,7 +618,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
                 iconSize: 20.0,
               ),
               IconButton(
-                icon: Icon(_isCollected ? Icons.favorite : Icons.favorite_border),
+                icon:
+                    Icon(_isCollected ? Icons.favorite : Icons.favorite_border),
                 color: _bottomBarForegroundColor,
                 onPressed: _onCollect,
                 tooltip: '收藏',
@@ -612,7 +635,9 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
                 iconSize: 20.0,
               ),
               IconButton(
-                icon: Icon(_isReadingAloud ? Icons.stop_circle_outlined : Icons.volume_up),
+                icon: Icon(_isReadingAloud
+                    ? Icons.stop_circle_outlined
+                    : Icons.volume_up),
                 color: _bottomBarForegroundColor,
                 onPressed: _onReadAloud,
                 tooltip: '语音朗读',
@@ -640,7 +665,8 @@ class _NovelReaderPageState extends State<NovelReaderPage> {
                 child: Center(
                   child: Text(
                     '$_currentPage / $_totalPages',
-                    style: TextStyle(color: _bottomBarForegroundColor, fontSize: 16),
+                    style: TextStyle(
+                        color: _bottomBarForegroundColor, fontSize: 16),
                   ),
                 ),
               ),

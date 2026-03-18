@@ -4,12 +4,13 @@
 /// 由于 Live Activity 是 iOS 平台特有的功能 (iOS 16.1+)，
 /// 该模块在非 iOS 平台上会返回错误。
 library;
+
 import 'package:flutter/material.dart';
 import '../models/bridge_response.dart';
 import 'base_module.dart';
 import 'dart:io';
 import 'ui_module.dart';
-import '../../appbridgenew_platform_interface.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 
 /*
  * 实时活动模块
@@ -53,13 +54,16 @@ class LiveActivityModule extends BaseModule {
     try {
       switch (action) {
         case 'start':
-          final result = await AppbridgenewPlatform.instance.startLiveActivity(params);
+          final result =
+              await AppbridgenewPlatform.instance.startLiveActivity(params);
           return BridgeResponse.success(result);
         case 'update':
-          final result = await AppbridgenewPlatform.instance.updateLiveActivity(params);
+          final result =
+              await AppbridgenewPlatform.instance.updateLiveActivity(params);
           return BridgeResponse.success(result);
         case 'stop':
-          final result = await AppbridgenewPlatform.instance.stopLiveActivity(params);
+          final result =
+              await AppbridgenewPlatform.instance.stopLiveActivity(params);
           return BridgeResponse.success(result);
         default:
           return BridgeResponse.error(-1, '实时活动的未知操作: $action');

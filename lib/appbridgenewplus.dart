@@ -3,13 +3,14 @@
 /// 并处理 Flutter 侧与 H5 页面以及原生功能之间的通信、事件分发和方法路由。
 /// 它是整个 AppBridge 体系的入口点和调度中心。
 library;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'appbridgenew_platform_interface.dart';
+import 'appbridgenewplus_platform_interface.dart';
 import 'src/models/bridge_response.dart';
 import 'src/modules/core_module.dart';
 import 'src/modules/events_module.dart';
@@ -21,7 +22,7 @@ import 'src/modules/permission_module.dart';
 import 'src/modules/device_module.dart';
 import 'src/modules/auth_module.dart';
 import 'src/modules/payment_module.dart';
-import 'src/modules/download_module.dart' hide BridgeResponse;
+import 'src/modules/download_module.dart';
 import 'src/modules/deeplink_module.dart';
 import 'src/modules/liveactivity_module.dart';
 import 'src/modules/video_module.dart';
@@ -31,11 +32,24 @@ import 'src/modules/live_module.dart';
 import 'src/modules/post_module.dart';
 import 'src/modules/base_module.dart';
 
+// 导出公共 UI 页面和模型，供插件用户直接使用
+export 'src/models/bridge_response.dart';
+export 'src/models/version_info.dart';
+export 'src/models/device_info.dart';
+export 'src/models/environment_info.dart';
+export 'src/ui/video_player_page.dart';
+export 'src/ui/novel_reader_page.dart';
+export 'src/ui/comics_reader_page.dart';
+export 'src/ui/post_reader_page.dart';
+export 'app_bridge_webview.dart';
+export 'event_service.dart';
+
 // 类型定义
 // 设置导航栏标题的回调
 typedef NavSetTitleCallback = void Function(String title, String? subtitle);
 // 设置导航栏显隐、颜色和样式的回调
-typedef NavSetBarsCallback = void Function(bool? hidden, String? color, String? style);
+typedef NavSetBarsCallback = void Function(
+    bool? hidden, String? color, String? style);
 // 替换当前页面的回调
 typedef NavReplaceCallback = void Function(String url, String? title);
 // 打开新页面的回调
@@ -43,7 +57,8 @@ typedef NavOpenCallback = void Function(String url);
 // 关闭当前页面的回调
 typedef NavCloseCallback = void Function();
 // 添加桌面快捷方式的回调
-typedef OnAddShortcutCallback = Future<BridgeResponse> Function(String title, String url);
+typedef OnAddShortcutCallback = Future<BridgeResponse> Function(
+    String title, String url);
 // 更换应用图标的回调
 typedef OnAppIconCallback = Future<BridgeResponse> Function(String styleId);
 // 检查应用更新的回调
@@ -94,7 +109,7 @@ class Appbridgenew {
   // 画中画模式变化流控制器
   final StreamController<Map<String, dynamic>> _onPiPModeChangedController =
       StreamController.broadcast();
-  
+
   // 画中画模式变化流
   Stream<Map<String, dynamic>> get onPiPModeChangedStream =>
       _onPiPModeChangedController.stream;
@@ -102,7 +117,7 @@ class Appbridgenew {
   // 视频状态变化流控制器
   final StreamController<Map<String, dynamic>> _onVideoStateChangedController =
       StreamController.broadcast();
-  
+
   // 视频状态变化流
   Stream<Map<String, dynamic>> get onVideoStateChangedStream =>
       _onVideoStateChangedController.stream;
@@ -110,7 +125,7 @@ class Appbridgenew {
   // m3u8 缩略图生成流控制器
   final StreamController<Map<String, dynamic>>
       _onM3u8ThumbnailsGeneratedController = StreamController.broadcast();
-  
+
   // m3u8 缩略图生成流
   Stream<Map<String, dynamic>> get onM3u8ThumbnailsGeneratedStream =>
       _onM3u8ThumbnailsGeneratedController.stream;
@@ -124,7 +139,6 @@ class Appbridgenew {
    */
   StreamSubscription<Map<String, dynamic>> on(
       String eventName, Function(Map<String, dynamic>) handler) {
-
     return _internalEventController.stream
         .where((eventMap) => eventMap['event'] == eventName)
         .listen(handler);
@@ -149,8 +163,9 @@ class Appbridgenew {
               ? Map<String, dynamic>.from(args['payload'])
               : {};
 
-          _internalEventController.add({'event': eventName, 'payload': payload});
-      
+          _internalEventController
+              .add({'event': eventName, 'payload': payload});
+
           break;
 
         case 'onDownloadUpdate':
@@ -192,7 +207,8 @@ class Appbridgenew {
                 final int actualFileSize = await file.length();
                 if (actualFileSize != expectedTotalBytes) {
                   status = 'failed';
-                  error ='File size mismatch. Expected: $expectedTotalBytes, Actual: $actualFileSize';
+                  error =
+                      'File size mismatch. Expected: $expectedTotalBytes, Actual: $actualFileSize';
                   eventPayload['status'] = status;
                   eventPayload['error'] = error;
                   emitEvent('download.failed', eventPayload);
@@ -386,7 +402,7 @@ class Appbridgenew {
               break;
             case 'cancel':
               await download?.handleMethod('cancel', {'id': id});
-              break; {}
+              break;
             default:
           }
           break;
@@ -397,14 +413,14 @@ class Appbridgenew {
 
     _uiModule = UIModule();
     _eventsModule = EventsModule(null);
-    _appModule = AppModule(_appMethodChannel!, this);
+    _appModule = AppModule();
     _navModule = NavModule();
     _storageModule = StorageModule();
     _permissionModule = PermissionModule(emitEvent);
     _deviceModule = DeviceModule(_appMethodChannel!);
     _authModule = AuthModule();
     _paymentModule = PaymentModule();
-    _downloadModule = DownloadModule(_appMethodChannel!, emitEvent);
+    _downloadModule = DownloadModule(emitEvent);
     _deepLinkModule = DeepLinkModule(_uiModule);
     _videoModule = VideoModule();
     _videoModule?.setEmitEvent(emitEvent);
@@ -496,16 +512,16 @@ class Appbridgenew {
 
   // 获取设置导航栏标题的回调
   NavSetTitleCallback? get onNavSetTitle => _onNavSetTitle;
-  
+
   // 获取设置导航栏显隐、颜色和样式的回调
   NavSetBarsCallback? get onNavSetBars => _onNavSetBars;
-  
+
   // 获取替换当前页面的回调
   NavReplaceCallback? get onNavReplace => _onNavReplace;
-  
+
   // 获取打开新页面的回调
   NavOpenCallback? get onNavOpen => _onNavOpen;
-  
+
   // 获取关闭当前页面的回调
   NavCloseCallback? get onNavClose => _onNavClose;
 
@@ -520,15 +536,13 @@ class Appbridgenew {
 
   // 获取应用更新的回调
   OnAppUpdateApplyCallback? get onAppUpdateApply => _onAppUpdateApply;
-  
+
   // 获取主题变化的回调
   OnThemeChangeCallback? get onThemeChange => _onThemeChangeCallback;
 
-  /*
-   * 注册 WebView 控制器
-   */
-  void registerWebViewController(WebViewController controller, BuildContext context) {
-
+  /// 注册 WebView 控制器
+  void registerWebViewController(
+      WebViewController controller, BuildContext context) {
     if (!_activeWebViewControllers.contains(controller)) {
       _activeWebViewControllers.add(controller);
       _controllerContexts[controller] = context;
@@ -544,9 +558,7 @@ class Appbridgenew {
     }
   }
 
-  /*
-   * 注销 WebView 控制器
-   */
+  /// 注销 WebView 控制器
   void unregisterWebViewController(WebViewController controller) {
     _activeWebViewControllers.remove(controller);
     _controllerContexts.remove(controller);
@@ -603,15 +615,19 @@ class Appbridgenew {
   // 帖子模块
   PostModule? _postModule;
 
-  // 获取 UI 模块
+  /// 获取 UI 模块
   UIModule? get ui => _uiModule;
-  // 获取导航模块
+
+  /// 获取导航模块
   NavModule? get nav => _navModule;
-  // 获取设备模块
+
+  /// 获取设备模块
   DeviceModule? get device => _deviceModule;
-  // 获取事件模块
+
+  /// 获取事件模块
   EventsModule? get events => _eventsModule;
-  // 获取下载模块
+
+  /// 获取下载模块
   DownloadModule? get download => _downloadModule;
 
   /*
@@ -670,8 +686,10 @@ class Appbridgenew {
   /*
    * 显示提醒
    */
-  Future<void> alert({String? title, required String message, String? okText}) async {
-    return await AppbridgenewPlatform.instance.alert(title: title, message: message, okText: okText);
+  Future<void> alert(
+      {String? title, required String message, String? okText}) async {
+    return await AppbridgenewPlatform.instance
+        .alert(title: title, message: message, okText: okText);
   }
 
   /*
@@ -684,8 +702,10 @@ class Appbridgenew {
   /*
    * 初始化直播流（用于控制息屏等）
    */
-  Future<dynamic> initLiveStream(String id, String url, {String? config}) async {
-    return await AppbridgenewPlatform.instance.initLiveStream(id, url, config: config);
+  Future<dynamic> initLiveStream(String id, String url,
+      {String? config}) async {
+    return await AppbridgenewPlatform.instance
+        .initLiveStream(id, url, config: config);
   }
 
   /*
@@ -695,9 +715,7 @@ class Appbridgenew {
     return await AppbridgenewPlatform.instance.stopLiveStream(id);
   }
 
-  /*
-   * 初始化 AppBridge
-   */
+  /// 初始化 AppBridge
   Future<void> initialize({
     NavSetTitleCallback? onNavSetTitle,
     NavSetBarsCallback? onNavSetBars,
@@ -706,10 +724,8 @@ class Appbridgenew {
     NavCloseCallback? onNavClose,
     OnAddShortcutCallback? onAddShortcut,
     OnAppIconCallback? onAppIcon,
-    OnAppUpdateCheckCallback?
-        onAppUpdateCheck,
-    OnAppUpdateApplyCallback?
-        onAppUpdateApply,
+    OnAppUpdateCheckCallback? onAppUpdateCheck,
+    OnAppUpdateApplyCallback? onAppUpdateApply,
     OnAppLifecycleChangeCallback? onAppResume,
     OnAppLifecycleChangeCallback? onAppPause,
     OnNetworkChangeCallback? onNetworkChange,
@@ -733,7 +749,8 @@ class Appbridgenew {
     _onScreenOrientationChangeCallback = onScreenOrientationChange;
     _onLocaleChangeCallback = onLocaleChange;
 
-    _coreModule?.updateCallbacks(onAddShortcut: _onAddShortcut, onAppIcon: _onAppIcon);
+    _coreModule?.updateCallbacks(
+        onAddShortcut: _onAddShortcut, onAppIcon: _onAppIcon);
     _appModule?.updateCallbacks(
         onAppUpdateCheck: _onAppUpdateCheck,
         onAppUpdateApply: _onAppUpdateApply);
@@ -747,9 +764,7 @@ class Appbridgenew {
   // 获取主 BuildContext
   BuildContext? get mainContext => _mainContext;
 
-  /*
-   * 处理来自 WebView 的消息
-   */
+  /// 处理来自 WebView 的消息
   Future<void> handleMessage(String message) async {
     final controller = currentWebViewController;
     if (controller == null) {
@@ -778,8 +793,7 @@ class Appbridgenew {
         response = BridgeResponse.error(-1, e.toString());
       }
       await _sendResponse(messageId, response);
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   /*
@@ -951,16 +965,12 @@ class Appbridgenew {
                               window.dispatchEvent(new MessageEvent('message', { data: ${jsonEncode(responsePayload)} }));
                             """;
         await controller.runJavaScript(jsCode);
-      } catch (e) {
-      }
+      } catch (e) {}
     }
   }
 
-  /*
-   * 向 WebView 发送事件
-   */
+  /// 向 WebView 发送事件
   Future<void> emitEvent(String event, dynamic payload) async {
-
     if (event.startsWith('book.') && _isNovelReaderActive) {
       final eventData = {'event': event, 'payload': payload};
       _novelEventBuffer.add(eventData);
@@ -981,45 +991,37 @@ class Appbridgenew {
         """;
 
         await controller.runJavaScript(jsCode);
-      } catch (e) {
-      }
-    } else {
-    }
+      } catch (e) {}
+    } else {}
   }
 
   // AppBridge 是否准备就绪
   bool get isReady => _isReady;
 
-  /*
-   * 销毁 AppBridge
-   */
+  /// 销毁 AppBridge
   void dispose() {
     _activeWebViewControllers.clear();
     _webViewController = null;
     _isReady = false;
   }
 
-  /*
-   * 调用模块方法
-   */
+  /// 调用模块方法
   Future<BridgeResponse> callModuleMethod(
       String method, Map<String, dynamic> params) async {
     return await _routeToModule(method, params);
   }
-  
-  // 获取平台版本
+
+  /// 获取平台版本
   Future<String?> getPlatformVersion() {
     return AppbridgenewPlatform.instance.getPlatformVersion();
   }
-  
-  // 获取应用状态
+
+  /// 获取应用状态
   Future<Map<String, dynamic>> getStatus() async {
     return await AppbridgenewPlatform.instance.getStatus();
   }
 
-  /*
-   * 刷新小说事件缓冲区
-   */
+  /// 刷新小说事件缓冲区
   Future<void> flushNovelEventBuffer() async {
     final controller = currentWebViewController;
     if (controller != null) {
@@ -1033,8 +1035,7 @@ class Appbridgenew {
           try {
             final result = await controller.runJavaScriptReturningResult(
                 "typeof window.AppBridgeH5 !== 'undefined' && typeof window.AppBridgeH5.processBufferedNovelEvents === 'function'");
-            final isFunctionDefined =
-                result.toString();
+            final isFunctionDefined = result.toString();
 
             if (isFunctionDefined == 'true') {
               await controller.runJavaScript(jsCode);
@@ -1048,23 +1049,17 @@ class Appbridgenew {
           }
         }
         _novelEventBuffer.clear();
-      } else {
-      }
-    } else {
-    }
+      } else {}
+    } else {}
   }
-  
-  /*
-   * 通知小说阅读器已关闭
-   */
+
+  /// 通知小说阅读器已关闭
   void notifyNovelReaderDismissed() {
     _isNovelReaderActive = false;
     flushNovelEventBuffer();
   }
-  
-  /*
-   * 设置小说阅读器的活动状态
-   */
+
+  /// 设置小说阅读器的活动状态
   void setNovelReaderActive(bool active) {
     _isNovelReaderActive = active;
   }

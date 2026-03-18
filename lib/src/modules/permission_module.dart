@@ -4,6 +4,7 @@
 /// 或确保权限已被授予，如果未授予，则引导用户打开应用设置。
 /// 它利用 `permission_handler` 插件实现这些功能。
 library;
+
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -17,13 +18,10 @@ typedef EventEmitter = Future<void> Function(String event, dynamic payload);
  * 权限模块实现
  */
 class PermissionModule extends BaseModule {
-  // 事件发送器
-  final EventEmitter _eventEmitter;
-
   /*
    * PermissionModule 构造函数
    */
-  PermissionModule(this._eventEmitter);
+  PermissionModule(EventEmitter eventEmitter);
 
   @override
   Future<BridgeResponse> handleMethod(
@@ -62,7 +60,7 @@ class PermissionModule extends BaseModule {
       } else if (nameParam is Map<String, dynamic>) {
         name = nameParam['name'] as String?;
       }
-  
+
       if (name == null) {
         return BridgeResponse.error(-1, '权限名称是必需的');
       }
@@ -86,7 +84,7 @@ class PermissionModule extends BaseModule {
       } else if (nameParam is Map<String, dynamic>) {
         name = nameParam['name'] as String?;
       }
-  
+
       if (name == null) {
         return BridgeResponse.error(-1, '权限名称是必需的');
       }
@@ -145,7 +143,8 @@ class PermissionModule extends BaseModule {
         if (status.isGranted) {
           try {
             final ImagePicker picker = ImagePicker();
-            final XFile? image = await picker.pickImage(source: ImageSource.camera);
+            final XFile? image =
+                await picker.pickImage(source: ImageSource.camera);
             if (image != null) {
               return BridgeResponse.success({'path': image.path});
             } else {

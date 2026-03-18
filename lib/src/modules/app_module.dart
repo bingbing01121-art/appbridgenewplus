@@ -3,23 +3,17 @@
 /// 例如获取应用状态、打开系统设置、退出应用、最小化应用，
 /// 以及进行应用更新检查和应用更新操作。
 library;
+
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../appbridgenewplus.dart';
+import '../../appbridgenewplus_platform_interface.dart';
 import 'base_module.dart';
-import '../models/bridge_response.dart';
-import '../../appbridgenew_platform_interface.dart';
-import '../../appbridgenew.dart';
 
 /*
  * 应用模块
  */
 class AppModule extends BaseModule {
-  // 平台通道
-  final MethodChannel _platform;
-  // AppBridgeNew 实例
-  final Appbridgenew _appbridgenew;
-
   // 应用更新检查回调
   OnAppUpdateCheckCallback? _onAppUpdateCheck;
   // 应用更新应用回调
@@ -28,7 +22,7 @@ class AppModule extends BaseModule {
   /*
    * AppModule 构造函数
    */
-  AppModule(this._platform, this._appbridgenew);
+  AppModule();
 
   /*
    * 更新回调
@@ -50,7 +44,8 @@ class AppModule extends BaseModule {
         final status = await AppbridgenewPlatform.instance.getStatus();
         return BridgeResponse.success(status);
       case 'openSettings':
-        await AppbridgenewPlatform.instance.openSystemSettings(params['section'] as String?);
+        await AppbridgenewPlatform.instance
+            .openSystemSettings(params['section'] as String?);
         return BridgeResponse.success(true);
       case 'exit':
         await AppbridgenewPlatform.instance.exitApp();

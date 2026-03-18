@@ -3,11 +3,11 @@
 /// 允许 H5 页面打开新的原生或 Web 页面、关闭当前页面、替换当前页面、
 /// 设置导航栏标题以及控制导航栏的显示和样式。
 library;
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../models/bridge_response.dart';
 import 'base_module.dart';
-import '../../appbridgenew.dart';
+import '../../appbridgenewplus.dart';
 
 // 加载 URL 的回调类型定义
 typedef LoadUrlCallback = Future<void> Function(String url, String? title);
@@ -59,9 +59,7 @@ class NavModule extends BaseModule {
    */
   Future<BridgeResponse> _open(Map<String, dynamic> params) async {
     final url = params['url'] as String?;
-    final title = params['title'] as String? ?? '新页面';
     final inExternal = params['inExternal'] as bool? ?? false;
-    final modal = params['modal'] as bool? ?? false;
 
     if (url == null || url.isEmpty) {
       return BridgeResponse.error(-1, 'URL 不能为空');
@@ -79,8 +77,7 @@ class NavModule extends BaseModule {
     Appbridgenew().emitEvent('app.pause', {});
 
     if (Appbridgenew().mainContext == null) {
-      return BridgeResponse.error(
-          -1, '主上下文不可用于导航。');
+      return BridgeResponse.error(-1, '主上下文不可用于导航。');
     }
 
     Appbridgenew().onNavOpen?.call(url);
@@ -95,15 +92,13 @@ class NavModule extends BaseModule {
     final steps = params['steps'] as int? ?? 1;
 
     if (Appbridgenew().mainContext == null) {
-      return BridgeResponse.error(
-          -1, '主上下文不可用于导航。');
+      return BridgeResponse.error(-1, '主上下文不可用于导航。');
     }
 
     Appbridgenew().onNavClose?.call();
 
     if (!Appbridgenew().mainContext!.mounted) {
-      return BridgeResponse.error(
-          -1, '主上下文未挂载，无法执行导航操作。');
+      return BridgeResponse.error(-1, '主上下文未挂载，无法执行导航操作。');
     }
 
     final navigator = Navigator.of(Appbridgenew().mainContext!);
@@ -155,8 +150,7 @@ class NavModule extends BaseModule {
     final subtitle = params['subtitle'] as String?;
 
     if (title == null) {
-      return BridgeResponse.error(
-          400, 'nav.setTitle 需要 title 参数');
+      return BridgeResponse.error(400, 'nav.setTitle 需要 title 参数');
     }
     Appbridgenew().onNavSetTitle?.call(title, subtitle);
     return BridgeResponse.success();

@@ -4,6 +4,7 @@
 /// 如翻页、设置主题、添加和删除书签等。
 /// 这些操作在 Flutter 侧通常会委托给 `ComicsReaderPage` 进行处理。
 library;
+
 import 'package:flutter/material.dart';
 import 'base_module.dart';
 import '../models/bridge_response.dart';
@@ -52,7 +53,8 @@ class ComicsModule extends BaseModule {
   /*
    * 打开漫画
    */
-  Future<BridgeResponse> _openComics(Map<String, dynamic> params, BuildContext? context) async {
+  Future<BridgeResponse> _openComics(
+      Map<String, dynamic> params, BuildContext? context) async {
     final id = params['id'] as String?;
     final url = params['url'] as String?;
     final title = params['title'] as String?;
@@ -84,27 +86,31 @@ class ComicsModule extends BaseModule {
    * 翻页
    */
   Future<BridgeResponse> _turnPage(Map<String, dynamic> params) async {
-    return BridgeResponse.error(-1, 'ComicsModule.turnPage 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
+    return BridgeResponse.error(-1,
+        'ComicsModule.turnPage 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
   }
 
   /*
    * 设置主题
    */
   Future<BridgeResponse> _setTheme(Map<String, dynamic> params) async {
-    return BridgeResponse.error(-1, 'ComicsModule.setTheme 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
+    return BridgeResponse.error(-1,
+        'ComicsModule.setTheme 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
   }
 
   /*
    * 添加书签
    */
   Future<BridgeResponse> _addBookmark(Map<String, dynamic> params) async {
-    return BridgeResponse.error(-1, 'ComicsModule.addBookmark 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
+    return BridgeResponse.error(-1,
+        'ComicsModule.addBookmark 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
   }
 
   /*
    * 删除书签
    */
   Future<BridgeResponse> _removeBookmark(Map<String, dynamic> params) async {
-    return BridgeResponse.error(-1, 'ComicsModule.removeBookmark 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
+    return BridgeResponse.error(-1,
+        'ComicsModule.removeBookmark 未在 Flutter 中直接实现。请在 ComicsReaderPage 中处理事件。');
   }
 }

@@ -3,6 +3,7 @@
 /// 和声明其支持的动作 (`getAvailableActions`) 的通用接口。
 /// 它还提供了一个 `emitEvent` 函数，允许模块向 AppBridge 发送事件。
 library;
+
 import 'package:flutter/widgets.dart';
 import '../models/bridge_response.dart';
 

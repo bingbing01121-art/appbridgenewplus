@@ -3,26 +3,21 @@
 /// 允许 H5 获取设备的唯一标识、详细的设备信息（如型号、系统版本、屏幕参数）、
 /// 电池状态、存储使用情况、内存信息和 CPU 信息等。
 library;
-import 'package:appbridgenewplus/appbridgenew_platform_interface.dart';
-import 'base_module.dart';
 
-import 'package:flutter/services.dart';
+import 'package:appbridgenewplus/appbridgenewplus_platform_interface.dart';
+import 'package:flutter/services.dart'; // Required for PlatformException and MethodChannel
+import 'base_module.dart';
 import 'package:flutter/material.dart';
-import '../models/bridge_response.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import '../../appbridgenew.dart';
+import '../../appbridgenewplus.dart';
 import 'dart:io';
 import 'package:battery_plus/battery_plus.dart';
-import '../models/device_info.dart';
 
-/*
- * 设备模块实现
- */
-class DeviceModule extends BaseModule {
-  // 平台通道
-  final MethodChannel _platform;
-
+ /// 设备模块实现
+ class DeviceModule extends BaseModule {
+   // 平台通道
+   final MethodChannel _platform;
   /*
    * DeviceModule 构造函数
    */
@@ -67,7 +62,8 @@ class DeviceModule extends BaseModule {
    */
   Future<BridgeResponse> _getIds() async {
     try {
-      final Map<String, dynamic> ids = await AppbridgenewPlatform.instance.getInstallationIds();
+      final Map<String, dynamic> ids =
+          await AppbridgenewPlatform.instance.getInstallationIds();
       return BridgeResponse.success(ids);
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
@@ -130,8 +126,10 @@ class DeviceModule extends BaseModule {
         screenHeight: mediaQuery.size.height.round(),
         pixelRatio: mediaQuery.devicePixelRatio,
         dpi: (mediaQuery.devicePixelRatio * 160).round(),
-        physicalWidth: (mediaQuery.size.width * mediaQuery.devicePixelRatio).round(),
-        physicalHeight: (mediaQuery.size.height * mediaQuery.devicePixelRatio).round(),
+        physicalWidth:
+            (mediaQuery.size.width * mediaQuery.devicePixelRatio).round(),
+        physicalHeight:
+            (mediaQuery.size.height * mediaQuery.devicePixelRatio).round(),
         locale: Platform.localeName.split('_').first,
         region: Platform.localeName.split('_').last,
         timezone: DateTime.now().timeZoneName,
@@ -184,8 +182,7 @@ class DeviceModule extends BaseModule {
 
       return BridgeResponse.success(storageInfo);
     } on PlatformException catch (e) {
-      return BridgeResponse.error(
-          -1, "获取存储信息失败: '${e.message}'.");
+      return BridgeResponse.error(-1, "获取存储信息失败: '${e.message}'.");
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
     }
@@ -212,8 +209,7 @@ class DeviceModule extends BaseModule {
 
       return BridgeResponse.success(memoryInfo);
     } on PlatformException catch (e) {
-      return BridgeResponse.error(
-          -1, "获取内存信息失败: '${e.message}'.");
+      return BridgeResponse.error(-1, "获取内存信息失败: '${e.message}'.");
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
     }
@@ -238,11 +234,9 @@ class DeviceModule extends BaseModule {
 
       return BridgeResponse.success(cpuInfo);
     } on PlatformException catch (e) {
-      return BridgeResponse.error(
-          -1, "获取 CPU 信息失败: '${e.message}'.");
+      return BridgeResponse.error(-1, "获取 CPU 信息失败: '${e.message}'.");
     } catch (e) {
       return BridgeResponse.error(-1, e.toString());
     }
   }
-
 }
