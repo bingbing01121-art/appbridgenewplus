@@ -26,7 +26,8 @@ dependencies:
 
   url_launcher: any
   permission_handler: any
-  appbridgenewplus: any
+  appbridgenewplus: ^1.0.1
+
 dev_dependencies:
   integration_test:
     sdk: flutter
@@ -46,6 +47,7 @@ dependency_overrides:
   screen_brightness: ^1.0.1
   screen_brightness_platform_interface: ^1.0.1
   screen_brightness_android: ^1.0.1
+  flutter_local_notifications: ^17.0.0
   appbridgenewplus:
     path: ../
 
